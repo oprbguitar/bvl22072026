@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BolsaVL — Dashboard e Inversión Informada (Perú y el Mundo)</title>
+<meta name="description" content="Dashboard educativo de mercados en vivo, guía para invertir de forma regulada en la Bolsa de Valores de Lima (BVL) y en EE.UU., y calculadora de interés compuesto.">
+<style>
+:root{
+  --bg:#0b1220; --bg2:#111a2e; --card:#16213a; --card2:#1b2947;
+  --border:#26365c; --text:#e8edf7; --muted:#93a3c4; --accent:#4da3ff;
+  --up:#2fd08c; --down:#ff5d73; --warn:#ffc857;
+  --radius:14px; --font:"Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.55}
+a{color:var(--accent)}
+header{position:sticky;top:0;z-index:50;background:rgba(11,18,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.headwrap{max-width:1200px;margin:0 auto;padding:.7rem 1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.15rem;letter-spacing:.3px}
+.logo span{color:var(--accent)}
+nav{display:flex;gap:.25rem;flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--muted);padding:.45rem .8rem;border-radius:9px;cursor:pointer;font-size:.92rem;font-family:inherit}
+nav button:hover{color:var(--text);background:var(--card)}
+nav button.active{color:#fff;background:var(--card2);border-color:var(--border)}
+main{max-width:1200px;margin:0 auto;padding:1.2rem 1rem 4rem}
+section.tab{display:none}
+section.tab.visible{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:1.6rem;margin:.6rem 0 .3rem}
+h2{font-size:1.25rem;margin:1.6rem 0 .6rem;color:#cfe0ff}
+h3{font-size:1.02rem;margin:1rem 0 .4rem}
+p.lead{color:var(--muted);max-width:70ch}
+.grid{display:grid;gap:.9rem;margin-top:1rem}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem}
+.card h3{margin-top:0}
+.kpi{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;padding:.45rem 0;border-bottom:1px dashed #223052}
+.kpi:last-child{border-bottom:none}
+.kpi .sym{font-weight:600}
+.kpi .name{color:var(--muted);font-size:.78rem;display:block}
+.kpi .px{font-variant-numeric:tabular-nums;font-weight:700}
+.kpi .chg{font-size:.82rem;font-variant-numeric:tabular-nums;margin-left:.45rem}
+.up{color:var(--up)} .down{color:var(--down)}
+.badge{display:inline-block;font-size:.7rem;padding:.15rem .5rem;border-radius:99px;border:1px solid var(--border);color:var(--muted);vertical-align:middle}
+.badge.live{color:var(--up);border-color:var(--up)}
+.badge.demo{color:var(--warn);border-color:var(--warn)}
+.status{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+canvas.spark{width:100%;height:120px}
+.tbl{width:100%;border-collapse:collapse;font-size:.9rem;margin:.6rem 0}
+.tbl th,.tbl td{padding:.5rem .6rem;text-align:left;border-bottom:1px solid var(--border)}
+.tbl th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.4px}
+.tbl td.num{font-variant-numeric:tabular-nums;text-align:right}
+.tbl th.num{text-align:right}
+.step{display:flex;gap:.9rem;margin:.9rem 0;align-items:flex-start}
+.step .n{flex:0 0 34px;height:34px;border-radius:50%;background:var(--card2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent)}
+.note{background:var(--bg2);border-left:3px solid var(--accent);padding:.7rem .9rem;border-radius:0 10px 10px 0;margin:.8rem 0;font-size:.92rem}
+.note.warn{border-left-color:var(--warn)}
+.checklist label{display:flex;gap:.6rem;align-items:flex-start;padding:.45rem .2rem;cursor:pointer;border-radius:8px}
+.checklist label:hover{background:var(--bg2)}
+.checklist input{margin-top:.3rem;accent-color:var(--accent)}
+.checklist .done{text-decoration:line-through;color:var(--muted)}
+.progress{height:8px;background:var(--bg2);border-radius:99px;overflow:hidden;margin:.5rem 0 1rem}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--up));width:0%;transition:width .3s}
+fieldset{border:1px solid var(--border);border-radius:10px;padding: .9rem;margin:.8rem 0}
+legend{padding:0 .5rem;color:var(--muted);font-size:.85rem}
+label.f{display:block;font-size:.85rem;color:var(--muted);margin:.6rem 0 .2rem}
+input[type=number],input[type=text],select{width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:.55rem .7rem;border-radius:9px;font-size:.95rem;font-family:inherit}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+button.btn{background:var(--accent);color:#08111f;font-weight:700;border:none;padding:.6rem 1.1rem;border-radius:9px;cursor:pointer;font-size:.95rem;font-family:inherit;margin-top:.8rem}
+button.btn.sec{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+.big{font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums}
+.disclaimer{margin-top:2.5rem;padding:1rem;border:1px solid var(--warn);border-radius:var(--radius);background:rgba(255,200,87,.06);font-size:.85rem;color:#e8dcae}
+footer{border-top:1px solid var(--border);color:var(--muted);font-size:.8rem;text-align:center;padding:1.2rem}
+details{background:var(--card);border:1px solid var(--border);border-radius:10px;margin:.5rem 0;padding:.6rem .9rem}
+summary{cursor:pointer;font-weight:600}
+details[open]{padding-bottom:.9rem}
+.links li{margin:.35rem 0}
+@media(max-width:640px){ nav{width:100%;overflow-x:auto} h1{font-size:1.3rem} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="headwrap">
+    <div class="logo">📈 Bolsa<span>VL</span></div>
+    <nav id="nav">
+      <button data-tab="dashboard" class="active">Dashboard</button>
+      <button data-tab="conceptos">Cómo funciona</button>
+      <button data-tab="peru">Invertir en Perú (BVL)</button>
+      <button data-tab="usa">Invertir en EE.UU.</button>
+      <button data-tab="checklist">Mi checklist</button>
+      <button data-tab="calc">Calculadora</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ DASHBOARD ============ -->
+<section class="tab visible" id="tab-dashboard">
+  <h1>Dashboard de mercados <span class="badge live" id="liveBadge">EN VIVO</span></h1>
+  <p class="lead">Datos reales desde APIs públicas gratuitas. Tipos de cambio y criptomonedas se actualizan automáticamente cada 60 segundos sin necesidad de clave. Para acciones e índices en tiempo real, agrega tu clave gratuita de Finnhub más abajo.</p>
+
+  <div class="grid g3">
+    <div class="card">
+      <h3>💱 Tipo de cambio <span class="badge live">API: open.er-api.com</span></h3>
+      <div id="fxList"><div class="status">Cargando…</div></div>
+      <div class="status" id="fxStatus"></div>
+    </div>
+
+    <div class="card">
+      <h3>🪙 Criptomonedas <span class="badge live">API: CoinGecko</span></h3>
+      <div id="cryptoList"><div class="status">Cargando…</div></div>
+      <div class="status" id="cryptoStatus"></div>
+    </div>
+
+    <div class="card">
+      <h3>📊 Acciones e índices <span class="badge" id="stockBadge">—</span></h3>
+      <div id="stockList"><div class="status">Cargando…</div></div>
+      <div class="status" id="stockStatus"></div>
+    </div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3>Bitcoin — últimos 30 días (USD) <span class="badge live">CoinGecko</span></h3>
+      <canvas class="spark" id="btcChart" width="600" height="150"></canvas>
+      <div class="status" id="btcChartStatus"></div>
+    </div>
+    <div class="card">
+      <h3>Ethereum — últimos 30 días (USD) <span class="badge live">CoinGecko</span></h3>
+      <canvas class="spark" id="ethChart" width="600" height="150"></canvas>
+    </div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3>🔑 Activar acciones en tiempo real (gratis)</h3>
+      <p style="font-size:.9rem;color:var(--muted)">GitHub Pages es un sitio estático, por lo que las APIs de acciones requieren una clave personal. <a href="https://finnhub.io/register" target="_blank" rel="noopener">Crea una cuenta gratuita en Finnhub</a> (60 llamadas/min sin costo), copia tu API key y pégala aquí. Se guarda solo en tu navegador (localStorage), nunca se envía a otro lugar.</p>
+      <label class="f" for="fhKey">Tu API key de Finnhub</label>
+      <input type="text" id="fhKey" placeholder="ej. c123abc456def...">
+      <button class="btn" onclick="saveFinnhubKey()">Guardar y actualizar</button>
+      <button class="btn sec" onclick="clearFinnhubKey()">Borrar clave</button>
+    </div>
+    <div class="card">
+      <h3>📰 Noticias y contexto del mercado</h3>
+      <p style="font-size:.9rem;color:var(--muted)">Fuentes confiables para entender qué mueve los precios (el índice que mencionas es el <strong>S&amp;P 500</strong>, las 500 empresas más grandes de EE.UU.):</p>
+      <ul class="links" style="padding-left:1.2rem;font-size:.92rem">
+        <li><a href="https://www.bvl.com.pe/noticias" target="_blank" rel="noopener">Noticias oficiales de la BVL</a></li>
+        <li><a href="https://gestion.pe/economia/mercados/" target="_blank" rel="noopener">Gestión — Mercados (Perú)</a></li>
+        <li><a href="https://www.bloomberglinea.com/mercados/" target="_blank" rel="noopener">Bloomberg Línea — Mercados</a></li>
+        <li><a href="https://es.investing.com/indices/us-spx-500" target="_blank" rel="noopener">S&amp;P 500 en Investing.com (español)</a></li>
+        <li><a href="https://www.bcrp.gob.pe/" target="_blank" rel="noopener">BCRP — Banco Central de Reserva del Perú</a></li>
+      </ul>
+      <div id="fhNews"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONCEPTOS ============ -->
+<section class="tab" id="tab-conceptos">
+  <h1>¿Cómo funciona la bolsa de valores?</h1>
+  <p class="lead">La premisa básica, explicada desde cero, para que un principiante entienda antes de poner un sol o un dólar.</p>
+
+  <h2>La premisa fundamental</h2>
+  <p>Una <strong>bolsa de valores</strong> es un mercado organizado y regulado donde se compran y venden <strong>valores</strong>: principalmente acciones (pedazos de propiedad de una empresa) y bonos (préstamos a empresas o gobiernos). Las empresas emiten acciones para financiarse; los inversionistas las compran esperando que la empresa crezca (sube el precio) o reparta utilidades (<strong>dividendos</strong>). El precio se forma en tiempo real por oferta y demanda: si más gente quiere comprar que vender, sube; si no, baja.</p>
+
+  <div class="grid g3">
+    <div class="card"><h3>🏢 Emisores</h3><p style="font-size:.9rem">Empresas que "salen a bolsa" (IPO) para captar capital. En Perú: Credicorp, Buenaventura, Alicorp, Ferreycorp, etc.</p></div>
+    <div class="card"><h3>🧑‍💼 Intermediarios</h3><p style="font-size:.9rem">Nunca compras directo en la bolsa: lo haces a través de un corredor autorizado. En Perú se llaman <strong>SAB</strong> (Sociedad Agente de Bolsa); en EE.UU., <em>broker-dealer</em>.</p></div>
+    <div class="card"><h3>🛡️ Reguladores</h3><p style="font-size:.9rem">Entidades estatales que supervisan que todo sea legal y transparente. Perú: <strong>SMV</strong>. EE.UU.: <strong>SEC</strong> y <strong>FINRA</strong>.</p></div>
+  </div>
+
+  <h2>Los índices: el "termómetro" del mercado</h2>
+  <table class="tbl">
+    <tr><th>Índice</th><th>Qué mide</th><th>País</th></tr>
+    <tr><td><strong>S&amp;P 500</strong></td><td>Las ~500 empresas más grandes de EE.UU. Es el índice de referencia mundial.</td><td>🇺🇸</td></tr>
+    <tr><td><strong>Dow Jones</strong></td><td>30 empresas industriales históricas de EE.UU.</td><td>🇺🇸</td></tr>
+    <tr><td><strong>Nasdaq Composite</strong></td><td>Empresas tecnológicas principalmente (Apple, Microsoft, Nvidia…).</td><td>🇺🇸</td></tr>
+    <tr><td><strong>S&amp;P/BVL Perú General</strong></td><td>Las acciones más negociadas de la Bolsa de Valores de Lima.</td><td>🇵🇪</td></tr>
+    <tr><td><strong>MSCI World</strong></td><td>Empresas grandes de 23 países desarrollados.</td><td>🌍</td></tr>
+  </table>
+  <p>Cuando escuchas "el mercado subió hoy", casi siempre se refieren a uno de estos índices. Un principiante no necesita elegir acciones individuales: puede comprar un <strong>ETF</strong> (fondo cotizado) que replica todo el índice, diversificando automáticamente.</p>
+
+  <h2>Qué mueve los precios</h2>
+  <ul style="padding-left:1.3rem">
+    <li><strong>Resultados de las empresas:</strong> ventas, utilidades, proyecciones.</li>
+    <li><strong>Tasas de interés:</strong> cuando la FED o el BCRP suben tasas, la bolsa suele resentirse (los bonos se vuelven más atractivos).</li>
+    <li><strong>Inflación y datos económicos:</strong> empleo, PBI, consumo.</li>
+    <li><strong>Precios de materias primas:</strong> clave para la BVL, dominada por mineras (cobre, oro, plata).</li>
+    <li><strong>Noticias y geopolítica:</strong> elecciones, guerras, pandemias.</li>
+  </ul>
+
+  <h2>Conceptos que debes dominar antes de invertir</h2>
+  <details><summary>Acción vs. bono vs. ETF vs. fondo mutuo</summary>
+    <p><strong>Acción:</strong> propiedad parcial de una empresa; mayor riesgo y mayor retorno potencial. <strong>Bono:</strong> le prestas dinero a una empresa o gobierno a cambio de intereses fijos; menor riesgo. <strong>ETF:</strong> canasta de muchas acciones/bonos que cotiza en bolsa como si fuera una acción; ideal para diversificar barato. <strong>Fondo mutuo:</strong> similar, pero administrado por una gestora y sin cotizar en bolsa (en Perú los regula la SMV y los ofrecen bancos y SAFs).</p>
+  </details>
+  <details><summary>Riesgo, diversificación y horizonte</summary>
+    <p>Regla de oro: <em>a mayor retorno esperado, mayor riesgo</em>. Nadie ofrece 20% mensual "garantizado" de forma legal — eso es estafa. La diversificación (no poner todo en una sola acción, sector o país) reduce el riesgo. El horizonte importa: la bolsa es volátil a corto plazo pero históricamente rentable a largo plazo (el S&amp;P 500 ha promediado ~10% anual en décadas, con años de −30% incluidos).</p>
+  </details>
+  <details><summary>Interés compuesto: la razón para empezar temprano</summary>
+    <p>Reinvertir las ganancias hace que el dinero crezca de forma exponencial, no lineal. Usa la pestaña <strong>Calculadora</strong> para verlo con tus propios montos.</p>
+  </details>
+  <details><summary>Órdenes: mercado vs. límite</summary>
+    <p><strong>Orden a mercado:</strong> compra/vende ya, al mejor precio disponible. <strong>Orden límite:</strong> fijas el precio máximo que pagas (o mínimo que aceptas). En mercados poco líquidos como la BVL, usa siempre órdenes límite.</p>
+  </details>
+  <details><summary>Señales de estafa (muy importante en Perú)</summary>
+    <p>Desconfía de: rentabilidad "garantizada" alta, presión para decidir rápido, esquemas donde ganas por referir gente, plataformas no registradas en la SMV, y "asesores" por WhatsApp/Telegram. Verifica SIEMPRE que la entidad aparezca en el registro público de la <a href="https://www.smv.gob.pe/" target="_blank" rel="noopener">SMV</a>.</p>
+  </details>
+</section>
+
+<!-- ============ PERÚ ============ -->
+<section class="tab" id="tab-peru">
+  <h1>Guía: invertir en la Bolsa de Valores de Lima (BVL) 🇵🇪</h1>
+  <p class="lead">Ruta completa y regulada: qué instituciones intervienen, con quién abrir cuenta, qué documentos te van a pedir y los enlaces oficiales para verificar todo.</p>
+
+  <h2>El ecosistema regulado peruano</h2>
+  <table class="tbl">
+    <tr><th>Entidad</th><th>Rol</th><th>Enlace oficial</th></tr>
+    <tr><td><strong>SMV</strong> — Superintendencia del Mercado de Valores</td><td>Regulador estatal. Autoriza y supervisa a todos los intermediarios. Aquí verificas si una entidad es legítima.</td><td><a href="https://www.smv.gob.pe/" target="_blank" rel="noopener">smv.gob.pe</a></td></tr>
+    <tr><td><strong>BVL</strong> — Bolsa de Valores de Lima (Grupo BVL)</td><td>El mercado donde se negocian las acciones peruanas.</td><td><a href="https://www.bvl.com.pe/" target="_blank" rel="noopener">bvl.com.pe</a></td></tr>
+    <tr><td><strong>Cavali</strong></td><td>Registro central de valores: anota a tu nombre (cuenta RUT) cada acción que compras. Tus valores existen aquí, no en la SAB.</td><td><a href="https://www.cavali.com.pe/" target="_blank" rel="noopener">cavali.com.pe</a></td></tr>
+    <tr><td><strong>SAB</strong> — Sociedades Agentes de Bolsa</td><td>Corredores autorizados: son tu puerta de entrada. Solo puedes operar en la BVL a través de una SAB.</td><td><a href="https://www.smv.gob.pe/Frm_VerArticulo?data=Registro" target="_blank" rel="noopener">Registro SMV</a></td></tr>
+    <tr><td><strong>BCRP / SBS</strong></td><td>Banco central y superintendencia de banca: contexto macro, tipo de cambio, y regulación de bancos/AFP.</td><td><a href="https://www.bcrp.gob.pe/" target="_blank" rel="noopener">bcrp.gob.pe</a> · <a href="https://www.sbs.gob.pe/" target="_blank" rel="noopener">sbs.gob.pe</a></td></tr>
+  </table>
+
+  <div class="note"><strong>Cómo verificar una SAB:</strong> entra al portal de la SMV → sección "Registro Público del Mercado de Valores" → "Agentes de Intermediación". Si la empresa no aparece ahí, no está autorizada para intermediar valores en el Perú. La BVL también publica la <a href="https://www.bvl.com.pe/mercado/participantes" target="_blank" rel="noopener">lista de participantes autorizados</a>.</div>
+
+  <h2>SABs autorizadas más conocidas (verifica siempre en la SMV)</h2>
+  <table class="tbl">
+    <tr><th>SAB</th><th>Perfil</th><th>Web</th></tr>
+    <tr><td>Credicorp Capital Bolsa</td><td>La más grande, del grupo Credicorp (BCP). Orientada a montos medianos/altos; también detrás de apps de inversión del grupo.</td><td><a href="https://www.credicorpcapital.com/" target="_blank" rel="noopener">credicorpcapital.com</a></td></tr>
+    <tr><td>Renta4 SAB</td><td>Grupo español; de las más amigables para principiantes, con plataforma digital y montos de entrada bajos.</td><td><a href="https://www.renta4.pe/" target="_blank" rel="noopener">renta4.pe</a></td></tr>
+    <tr><td>Inteligo SAB</td><td>Grupo Intercorp (Interbank). Perfil patrimonial.</td><td><a href="https://www.inteligosab.com/" target="_blank" rel="noopener">inteligosab.com</a></td></tr>
+    <tr><td>Kallpa Securities SAB</td><td>Independiente, activa en research de mineras y small caps.</td><td><a href="https://www.kallpasab.com/" target="_blank" rel="noopener">kallpasab.com</a></td></tr>
+    <tr><td>Seminario SAB</td><td>Casa de bolsa tradicional con décadas en el mercado.</td><td><a href="https://www.seminariosab.com.pe/" target="_blank" rel="noopener">seminariosab.com.pe</a></td></tr>
+    <tr><td>LarrainVial SAB</td><td>Grupo chileno con presencia regional.</td><td><a href="https://www.larrainvial.com/" target="_blank" rel="noopener">larrainvial.com</a></td></tr>
+  </table>
+  <div class="note warn">Comisiones típicas por operación en la BVL: comisión de la SAB (~0.3%–1%, con mínimos de US$10–30), más tarifas de BVL, Cavali y contribución SMV (fracciones de %). Pregunta siempre el <strong>tarifario completo</strong> antes de abrir cuenta — en montos pequeños las comisiones mínimas pesan mucho.</div>
+
+  <h2>Pasos para registrarte y comprar tu primera acción</h2>
+  <div class="step"><div class="n">1</div><div><strong>Define monto y objetivo.</strong> Solo invierte dinero que no necesites en 3–5 años. Ten primero un fondo de emergencia en ahorro/depósito.</div></div>
+  <div class="step"><div class="n">2</div><div><strong>Elige una SAB autorizada</strong> y verifícala en el registro de la SMV (enlace arriba). Compara tarifario, monto mínimo y si tiene plataforma digital.</div></div>
+  <div class="step"><div class="n">3</div><div><strong>Abre tu cuenta:</strong> llenas la ficha de cliente, el cuestionario de perfil de riesgo y la declaración de origen de fondos. Muchas SAB ya lo permiten 100% online con DNI.</div></div>
+  <div class="step"><div class="n">4</div><div><strong>Se crea tu cuenta en Cavali (código RUT):</strong> la SAB lo gestiona. Ahí quedan registrados tus valores a tu nombre — aunque la SAB quiebre, tus acciones siguen siendo tuyas.</div></div>
+  <div class="step"><div class="n">5</div><div><strong>Transfiere fondos</strong> desde tu cuenta bancaria (a tu nombre; no aceptan efectivo ni terceros, por normas de lavado de activos).</div></div>
+  <div class="step"><div class="n">6</div><div><strong>Da tu primera orden</strong> (por plataforma, teléfono o correo según la SAB). Usa orden límite. La liquidación es en T+2 (dos días hábiles).</div></div>
+  <div class="step"><div class="n">7</div><div><strong>Haz seguimiento:</strong> estado de cuenta mensual de la SAB y de Cavali. Declara ganancias en tu renta anual (la ganancia de capital en bolsa local tiene tasa reducida de ~5%).</div></div>
+
+  <h2>Documentos que te pedirán (formatos típicos)</h2>
+  <p>Cada SAB tiene sus propios formularios, pero todos regulados por la SMV piden esencialmente lo mismo. Usa la pestaña <strong>Mi checklist</strong> para marcarlos:</p>
+  <ul style="padding-left:1.3rem">
+    <li><strong>Ficha de registro de cliente</strong> (datos personales, laborales y financieros).</li>
+    <li><strong>Copia de DNI</strong> vigente (o CE/pasaporte para extranjeros).</li>
+    <li><strong>Cuestionario de perfil de riesgo</strong> (conservador / moderado / agresivo — obligatorio por norma SMV).</li>
+    <li><strong>Declaración jurada de origen de fondos</strong> (normativa de prevención de lavado de activos de la UIF).</li>
+    <li><strong>Datos de tu cuenta bancaria</strong> a tu nombre para abonos y retiros.</li>
+    <li><strong>Condición FATCA/CRS</strong> (declaración si tienes obligaciones tributarias en EE.UU. u otros países).</li>
+    <li>Si te contactan por teléfono: <strong>contrato de intermediación firmado</strong> (físico o con firma digital).</li>
+  </ul>
+
+  <h2>Contexto reciente de la BVL (2024–2026)</h2>
+  <ul style="padding-left:1.3rem">
+    <li><strong>2024:</strong> año fuerte para la BVL, impulsada por los precios del cobre y el oro; el índice S&amp;P/BVL Perú General estuvo entre los más rentables de la región.</li>
+    <li><strong>2025:</strong> continuó el impulso minero con el oro en máximos históricos; la BVL opera integrada con Chile y Colombia bajo el holding <em>nuam exchange</em>, que busca un mercado andino unificado.</li>
+    <li><strong>2026:</strong> año electoral en Perú — históricamente las elecciones traen volatilidad al mercado local y al tipo de cambio. Motivo adicional para diversificar y pensar a largo plazo.</li>
+  </ul>
+  <div class="note">Verifica siempre cifras actuales en el <a href="https://www.bvl.com.pe/" target="_blank" rel="noopener">portal oficial de la BVL</a> y en los reportes del <a href="https://www.bcrp.gob.pe/" target="_blank" rel="noopener">BCRP</a> — este resumen es orientativo.</div>
+
+  <h2>Alternativas reguladas si la BVL te queda grande aún</h2>
+  <ul style="padding-left:1.3rem">
+    <li><strong>Fondos mutuos</strong> (supervisados por la SMV, ofrecidos por SAF de los bancos): desde montos pequeños, gestión profesional.</li>
+    <li><strong>Depósitos a plazo</strong> en bancos/cajas reguladas por la SBS y cubiertas por el Fondo de Seguro de Depósitos.</li>
+    <li><strong>Apps de inversión de grupos regulados</strong> (p. ej. las vinculadas a Credicorp o Renta4): verifica qué entidad regulada está detrás y bajo qué registro SMV opera.</li>
+  </ul>
+</section>
+
+<!-- ============ USA ============ -->
+<section class="tab" id="tab-usa">
+  <h1>Guía: invertir en EE.UU. desde Perú 🇺🇸</h1>
+  <p class="lead">El mercado más grande y líquido del mundo. Se puede acceder legalmente desde Perú por dos rutas, ambas con protección regulatoria real.</p>
+
+  <h2>Quién regula y qué te protege</h2>
+  <table class="tbl">
+    <tr><th>Entidad</th><th>Rol</th><th>Verificación</th></tr>
+    <tr><td><strong>SEC</strong></td><td>Regulador estatal del mercado de valores de EE.UU.</td><td><a href="https://www.sec.gov/" target="_blank" rel="noopener">sec.gov</a></td></tr>
+    <tr><td><strong>FINRA</strong></td><td>Autorregulador de brokers. Su buscador <strong>BrokerCheck</strong> te dice si un broker es legítimo.</td><td><a href="https://brokercheck.finra.org/" target="_blank" rel="noopener">brokercheck.finra.org</a></td></tr>
+    <tr><td><strong>SIPC</strong></td><td>Protege tus valores hasta US$500,000 si el broker quiebra (no cubre pérdidas de mercado).</td><td><a href="https://www.sipc.org/" target="_blank" rel="noopener">sipc.org</a></td></tr>
+  </table>
+
+  <h2>Ruta A — Broker internacional que acepta peruanos</h2>
+  <p>Brokers regulados por SEC/FINRA/SIPC que abren cuenta a residentes de Perú 100% online:</p>
+  <table class="tbl">
+    <tr><th>Broker</th><th>Perfil</th><th>Notas</th></tr>
+    <tr><td>Interactive Brokers</td><td>El estándar para inversionistas internacionales; comisiones muy bajas; plataforma completa (puede abrumar al inicio).</td><td>Sin mínimo de apertura; app "IBKR GlobalTrader" simplificada.</td></tr>
+    <tr><td>Charles Schwab International</td><td>Broker gigante y tradicional de EE.UU.</td><td>Suele pedir mínimo alto (~US$25,000) para cuentas internacionales.</td></tr>
+    <tr><td>Otros (eToro, Tastytrade, etc.)</td><td>Varían en regulación según la entidad legal que te atienda.</td><td>Verifica en BrokerCheck la entidad exacta y bajo qué jurisdicción te registran.</td></tr>
+  </table>
+  <p>Requisitos típicos: pasaporte o DNI, comprobante de domicilio, formulario fiscal <strong>W-8BEN</strong> (evita doble tributación; como extranjero pagas 30% de retención solo sobre dividendos, no sobre ganancias de capital en EE.UU. — pero sí debes declararlas en Perú).</p>
+
+  <h2>Ruta B — Desde la propia BVL (¡la más fácil!)</h2>
+  <p>La BVL tiene el <strong>Mercado Global</strong>: acciones de EE.UU. (Apple, Tesla, ETFs del S&amp;P 500, etc.) listadas localmente. Las compras a través de tu misma SAB peruana, en tu misma cuenta Cavali, sin abrir nada en el extranjero. Ventaja adicional: tributariamente puede ser más simple. Desventaja: menos variedad y liquidez que comprando directo en EE.UU.</p>
+
+  <h2>Estrategia típica para principiantes (educativo, no recomendación)</h2>
+  <ul style="padding-left:1.3rem">
+    <li>La estrategia más documentada académicamente para no expertos es aportar <strong>periódicamente</strong> (dollar-cost averaging) a <strong>ETFs de índices amplios</strong> (p. ej. los que replican el S&amp;P 500 o el mercado mundial) y mantener a largo plazo.</li>
+    <li>Evitar al inicio: apalancamiento, opciones, criptomonedas como inversión principal, y acciones "de moda".</li>
+    <li>Antes de elegir cualquier producto, decide tú con información oficial o consulta a un asesor registrado ante la SMV — esta página es solo educativa.</li>
+  </ul>
+</section>
+
+<!-- ============ CHECKLIST ============ -->
+<section class="tab" id="tab-checklist">
+  <h1>Mi checklist de auto-inscripción ✅</h1>
+  <p class="lead">Marca cada paso a medida que avanzas. Tu progreso se guarda en este navegador (localStorage) — nadie más lo ve. No es una inscripción real: es tu guía personal para completar el proceso con la entidad regulada que elijas.</p>
+
+  <div class="progress"><i id="pbar"></i></div>
+  <p class="status" id="ptext"></p>
+
+  <div class="card checklist" id="checklist">
+    <h3>Fase 1 — Preparación</h3>
+    <label><input type="checkbox" data-k="c1"><span>Tengo un fondo de emergencia (3–6 meses de gastos) fuera de la bolsa.</span></label>
+    <label><input type="checkbox" data-k="c2"><span>Definí el monto a invertir y que no lo necesitaré por 3+ años.</span></label>
+    <label><input type="checkbox" data-k="c3"><span>Leí la sección "Cómo funciona" y entiendo riesgo/diversificación.</span></label>
+    <label><input type="checkbox" data-k="c4"><span>Hice el test: sé si mi perfil es conservador, moderado o agresivo.</span></label>
+    <h3>Fase 2 — Verificación de la entidad</h3>
+    <label><input type="checkbox" data-k="c5"><span>Elegí 2–3 SABs candidatas y las verifiqué en el Registro Público de la SMV.</span></label>
+    <label><input type="checkbox" data-k="c6"><span>Comparé tarifarios completos (comisión, mínimos, custodia, BVL/Cavali/SMV).</span></label>
+    <label><input type="checkbox" data-k="c7"><span>Confirmé que la plataforma/app pertenece a la entidad regulada (no a un tercero).</span></label>
+    <h3>Fase 3 — Documentos</h3>
+    <label><input type="checkbox" data-k="c8"><span>DNI vigente escaneado (ambas caras).</span></label>
+    <label><input type="checkbox" data-k="c9"><span>Datos laborales y de ingresos listos para la ficha de cliente.</span></label>
+    <label><input type="checkbox" data-k="c10"><span>Cuenta bancaria a mi nombre para vincular (número e interbancario/CCI).</span></label>
+    <label><input type="checkbox" data-k="c11"><span>Sé qué declarar en la declaración jurada de origen de fondos.</span></label>
+    <label><input type="checkbox" data-k="c12"><span>Sé si me aplica FATCA/CRS (obligaciones fiscales en el extranjero).</span></label>
+    <h3>Fase 4 — Apertura y primera operación</h3>
+    <label><input type="checkbox" data-k="c13"><span>Cuenta abierta en la SAB y código RUT de Cavali confirmado.</span></label>
+    <label><input type="checkbox" data-k="c14"><span>Fondos transferidos y confirmados en la cuenta.</span></label>
+    <label><input type="checkbox" data-k="c15"><span>Primera orden (límite) ejecutada y comprobante guardado.</span></label>
+    <label><input type="checkbox" data-k="c16"><span>Sé cómo ver mi estado de cuenta de Cavali y el de la SAB.</span></label>
+    <label><input type="checkbox" data-k="c17"><span>Anoté mis operaciones para la declaración anual de renta.</span></label>
+  </div>
+  <button class="btn sec" onclick="resetChecklist()">Reiniciar checklist</button>
+</section>
+
+<!-- ============ CALCULADORA ============ -->
+<section class="tab" id="tab-calc">
+  <h1>Calculadora de interés compuesto 🧮</h1>
+  <p class="lead">Simula cuánto crecería tu dinero con aportes periódicos y una rentabilidad anual estimada. Es una proyección matemática, no una promesa: la bolsa tiene años buenos y malos.</p>
+
+  <div class="grid g2">
+    <div class="card">
+      <fieldset>
+        <legend>Parámetros</legend>
+        <label class="f">Moneda</label>
+        <select id="calcCur"><option value="S/">Soles (S/)</option><option value="US$">Dólares (US$)</option></select>
+        <label class="f">Monto inicial</label>
+        <input type="number" id="calcP" value="1000" min="0">
+        <label class="f">Aporte mensual</label>
+        <input type="number" id="calcA" value="200" min="0">
+        <label class="f">Rentabilidad anual estimada (%) — referencia: depósito a plazo ~5%, bolsa mundial histórico ~7–10%</label>
+        <input type="number" id="calcR" value="8" step="0.1">
+        <label class="f">Años</label>
+        <input type="number" id="calcY" value="10" min="1" max="50">
+        <label class="f">Inflación anual estimada (%) para valor real (opcional)</label>
+        <input type="number" id="calcI" value="3" step="0.1">
+        <button class="btn" onclick="runCalc()">Calcular</button>
+      </fieldset>
+    </div>
+    <div class="card">
+      <h3>Resultado</h3>
+      <p>Total aportado: <span class="big" id="rAport">—</span></p>
+      <p>Valor final proyectado: <span class="big up" id="rFinal">—</span></p>
+      <p>Intereses ganados: <span class="big" id="rInt">—</span></p>
+      <p style="color:var(--muted);font-size:.9rem">Valor final en dinero de hoy (descontando inflación): <strong id="rReal">—</strong></p>
+      <canvas class="spark" id="calcChart" width="600" height="180"></canvas>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1rem">
+    <h3>Detalle año a año</h3>
+    <div style="overflow-x:auto"><table class="tbl" id="calcTable"></table></div>
+  </div>
+</section>
+
+<div class="disclaimer">
+  ⚠️ <strong>Aviso importante:</strong> Este sitio es exclusivamente <strong>educativo e informativo</strong>. No constituye asesoría financiera ni recomendación de inversión, y su autor no es un asesor registrado. Los datos de mercado provienen de APIs públicas de terceros y pueden tener retrasos o errores. Toda inversión implica riesgo de pérdida, incluida la pérdida total del capital. Antes de invertir, verifica cualquier entidad en los registros oficiales de la <a href="https://www.smv.gob.pe/" target="_blank" rel="noopener">SMV</a> (Perú) o la <a href="https://brokercheck.finra.org/" target="_blank" rel="noopener">FINRA</a> (EE.UU.) y considera consultar a un asesor autorizado.
+</div>
+
+</main>
+<footer>BolsaVL · Proyecto educativo de código abierto · Datos: open.er-api.com, CoinGecko, Finnhub (opcional) · Última carga: <span id="loadTime"></span></footer>
+
+<script>
+"use strict";
+/* ---------- Navegación ---------- */
+const nav = document.getElementById('nav');
+nav.addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('section.tab').forEach(x=>x.classList.remove('visible'));
+  b.classList.add('active');
+  document.getElementById('tab-'+b.dataset.tab).classList.add('visible');
+  location.hash = b.dataset.tab;
+});
+if(location.hash){
+  const t = location.hash.slice(1);
+  const btn = document.querySelector(`nav button[data-tab="${t}"]`);
+  if(btn) btn.click();
+}
+document.getElementById('loadTime').textContent = new Date().toLocaleString('es-PE');
+
+/* ---------- Utilidades ---------- */
+const fmt = (n,d=2)=> n==null?'—':Number(n).toLocaleString('es-PE',{minimumFractionDigits:d,maximumFractionDigits:d});
+function row(sym,name,px,chgPct,pfx=''){
+  const cls = chgPct==null?'':(chgPct>=0?'up':'down');
+  const arrow = chgPct==null?'':(chgPct>=0?'▲':'▼');
+  return `<div class="kpi"><div><span class="sym">${sym}</span><span class="name">${name}</span></div>
+    <div><span class="px">${pfx}${px}</span><span class="chg ${cls}">${arrow} ${chgPct==null?'':fmt(Math.abs(chgPct))+'%'}</span></div></div>`;
+}
+function drawLine(canvasId, data, color){
+  const c = document.getElementById(canvasId); if(!c||!data||data.length<2) return;
+  const ctx = c.getContext('2d'); const W=c.width, H=c.height, pad=6;
+  ctx.clearRect(0,0,W,H);
+  const min=Math.min(...data), max=Math.max(...data), rng=(max-min)||1;
+  const x=i=> pad + i*(W-2*pad)/(data.length-1);
+  const y=v=> H-pad - (v-min)*(H-2*pad)/rng;
+  ctx.beginPath(); ctx.moveTo(x(0),y(data[0]));
+  data.forEach((v,i)=>ctx.lineTo(x(i),y(v)));
+  ctx.strokeStyle=color; ctx.lineWidth=2; ctx.stroke();
+  ctx.lineTo(x(data.length-1),H-pad); ctx.lineTo(x(0),H-pad); ctx.closePath();
+  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,color+'44'); g.addColorStop(1,color+'00');
+  ctx.fillStyle=g; ctx.fill();
+  ctx.fillStyle='#93a3c4'; ctx.font='12px Segoe UI';
+  ctx.fillText(fmt(max,0), pad, 14); ctx.fillText(fmt(min,0), pad, H-10);
+}
+
+/* ---------- FX (open.er-api.com — sin clave, CORS ok) ---------- */
+async function loadFX(){
+  const el=document.getElementById('fxList'), st=document.getElementById('fxStatus');
+  try{
+    const r = await fetch('https://open.er-api.com/v6/latest/USD');
+    const j = await r.json();
+    if(j.result!=='success') throw new Error('API error');
+    const rt = j.rates;
+    el.innerHTML =
+      row('USD/PEN','Dólar → Sol peruano', fmt(rt.PEN,3), null) +
+      row('EUR/USD','Euro → Dólar', fmt(1/rt.EUR,4), null) +
+      row('USD/CLP','Dólar → Peso chileno', fmt(rt.CLP,1), null) +
+      row('USD/COP','Dólar → Peso colombiano', fmt(rt.COP,0), null) +
+      row('USD/BRL','Dólar → Real brasileño', fmt(rt.BRL,3), null);
+    st.textContent = 'Fuente: tipos de referencia diarios · Actualizado: ' + new Date(j.time_last_update_utc).toLocaleString('es-PE');
+  }catch(e){ st.textContent='⚠️ No se pudo cargar el tipo de cambio ('+e.message+'). Reintentando en el próximo ciclo.'; }
+}
+
+/* ---------- Cripto (CoinGecko — sin clave, CORS ok) ---------- */
+async function loadCrypto(){
+  const el=document.getElementById('cryptoList'), st=document.getElementById('cryptoStatus');
+  try{
+    const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,cardano&vs_currencies=usd&include_24hr_change=true');
+    const j = await r.json();
+    el.innerHTML =
+      row('BTC','Bitcoin', fmt(j.bitcoin.usd,0), j.bitcoin.usd_24h_change,'US$') +
+      row('ETH','Ethereum', fmt(j.ethereum.usd,0), j.ethereum.usd_24h_change,'US$') +
+      row('SOL','Solana', fmt(j.solana.usd,2), j.solana.usd_24h_change,'US$') +
+      row('ADA','Cardano', fmt(j.cardano.usd,3), j.cardano.usd_24h_change,'US$');
+    st.textContent = 'Variación en 24h · Actualizado: ' + new Date().toLocaleTimeString('es-PE');
+  }catch(e){ st.textContent='⚠️ CoinGecko no respondió (límite de peticiones). Se reintentará automáticamente.'; }
+}
+async function loadCryptoCharts(){
+  try{
+    const [b,eth] = await Promise.all([
+      fetch('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=30&interval=daily').then(r=>r.json()),
+      fetch('https://api.coingecko.com/api/v3/coins/ethereum/market_chart?vs_currency=usd&days=30&interval=daily').then(r=>r.json())
+    ]);
+    drawLine('btcChart', b.prices.map(p=>p[1]), '#ffb547');
+    drawLine('ethChart', eth.prices.map(p=>p[1]), '#4da3ff');
+  }catch(e){ document.getElementById('btcChartStatus').textContent='⚠️ No se pudo cargar el histórico ahora.'; }
+}
+
+/* ---------- Acciones (Finnhub con clave del usuario; si no, demo) ---------- */
+const STOCKS = [
+  ['SPY','ETF S&P 500'], ['AAPL','Apple'], ['MSFT','Microsoft'], ['NVDA','Nvidia'], ['BAP','Credicorp (Perú, NYSE)'], ['SCCO','Southern Copper']
+];
+const DEMO = {SPY:[624.3,0.42],AAPL:[228.1,-0.35],MSFT:[512.7,0.61],NVDA:[171.4,1.85],BAP:[219.8,0.9],SCCO:[104.2,-1.1]};
+function getKey(){ return localStorage.getItem('fhKey')||''; }
+function saveFinnhubKey(){
+  const v=document.getElementById('fhKey').value.trim();
+  if(v){ localStorage.setItem('fhKey',v); loadStocks(); }
+}
+function clearFinnhubKey(){ localStorage.removeItem('fhKey'); document.getElementById('fhKey').value=''; loadStocks(); }
+async function loadStocks(){
+  const el=document.getElementById('stockList'), st=document.getElementById('stockStatus'), bd=document.getElementById('stockBadge');
+  const key=getKey();
+  if(!key){
+    bd.textContent='DEMO'; bd.className='badge demo';
+    el.innerHTML = STOCKS.map(([s,n])=>row(s,n,fmt(DEMO[s][0]),DEMO[s][1],'US$')).join('');
+    st.textContent='Datos de MUESTRA (no reales). Agrega tu clave gratuita de Finnhub abajo para verlos en vivo.';
+    return;
+  }
+  bd.textContent='EN VIVO'; bd.className='badge live';
+  try{
+    const out=[];
+    for(const [s,n] of STOCKS){
+      const r=await fetch(`https://finnhub.io/api/v1/quote?symbol=${s}&token=${key}`);
+      const q=await r.json();
+      if(q.c) out.push(row(s,n,fmt(q.c),q.dp,'US$'));
+    }
+    if(!out.length) throw new Error('clave inválida o límite alcanzado');
+    el.innerHTML=out.join('');
+    st.textContent='Finnhub en vivo · Actualizado: '+new Date().toLocaleTimeString('es-PE');
+  }catch(e){
+    st.textContent='⚠️ Error con Finnhub ('+e.message+'). Revisa tu clave.';
+  }
+}
+document.getElementById('fhKey').value=getKey();
+
+/* ---------- Ciclo de actualización ---------- */
+function refreshAll(){ loadFX(); loadCrypto(); loadStocks(); }
+refreshAll(); loadCryptoCharts();
+setInterval(refreshAll, 60000);
+setInterval(loadCryptoCharts, 15*60000);
+
+/* ---------- Checklist ---------- */
+const boxes=document.querySelectorAll('#checklist input[type=checkbox]');
+function paintChecklist(){
+  let done=0;
+  boxes.forEach(b=>{
+    const v=localStorage.getItem('chk_'+b.dataset.k)==='1';
+    b.checked=v; b.nextElementSibling.classList.toggle('done',v);
+    if(v)done++;
+  });
+  const pct=Math.round(done/boxes.length*100);
+  document.getElementById('pbar').style.width=pct+'%';
+  document.getElementById('ptext').textContent=`Progreso: ${done} de ${boxes.length} pasos (${pct}%)`;
+}
+boxes.forEach(b=>b.addEventListener('change',()=>{
+  localStorage.setItem('chk_'+b.dataset.k, b.checked?'1':'0'); paintChecklist();
+}));
+function resetChecklist(){ boxes.forEach(b=>localStorage.removeItem('chk_'+b.dataset.k)); paintChecklist(); }
+paintChecklist();
+
+/* ---------- Calculadora ---------- */
+function runCalc(){
+  const cur=document.getElementById('calcCur').value;
+  const P=+document.getElementById('calcP').value||0;
+  const A=+document.getElementById('calcA').value||0;
+  const r=(+document.getElementById('calcR').value||0)/100;
+  const years=Math.min(50,Math.max(1,+document.getElementById('calcY').value||1));
+  const infl=(+document.getElementById('calcI').value||0)/100;
+  const rm=Math.pow(1+r,1/12)-1;
+  let bal=P, aport=P; const yearly=[[0,P,P]];
+  for(let m=1;m<=years*12;m++){
+    bal=bal*(1+rm)+A; aport+=A;
+    if(m%12===0) yearly.push([m/12,aport,bal]);
+  }
+  const interes=bal-aport;
+  const real=bal/Math.pow(1+infl,years);
+  document.getElementById('rAport').textContent=cur+' '+fmt(aport,0);
+  document.getElementById('rFinal').textContent=cur+' '+fmt(bal,0);
+  document.getElementById('rInt').textContent=cur+' '+fmt(interes,0);
+  document.getElementById('rReal').textContent=cur+' '+fmt(real,0);
+  drawLine('calcChart', yearly.map(y=>y[2]), '#2fd08c');
+  const tbl=document.getElementById('calcTable');
+  tbl.innerHTML='<tr><th>Año</th><th class="num">Total aportado</th><th class="num">Valor proyectado</th><th class="num">Intereses acumulados</th></tr>'+
+    yearly.map(y=>`<tr><td>${y[0]}</td><td class="num">${cur} ${fmt(y[1],0)}</td><td class="num">${cur} ${fmt(y[2],0)}</td><td class="num up">${cur} ${fmt(y[2]-y[1],0)}</td></tr>`).join('');
+}
+runCalc();
+</script>
+</body>
+</html>
