@@ -3,770 +3,993 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BolsaVL — Portal de Mercados e Inversión (Perú y el Mundo)</title>
-<meta name="description" content="Portal educativo de mercados en vivo: dashboard, noticias, guía BVL, fondos mutuos peruanos y calculadora de interés compuesto.">
-<meta name="robots" content="noindex">
+<title>Gurú S&amp;P 500 — Tu analista personal de mercado</title>
+<meta name="description" content="Gestor de mercado visual y analítico para invertir en el S&P 500 desde Perú: gurú en tiempo real, guías gráficas de buenas prácticas, tasas bancarias, normativa SBS y riesgos latentes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 :root{
-  --bg:#0b1220; --bg2:#111a2e; --card:#16213a; --card2:#1b2947;
-  --border:#26365c; --text:#e8edf7; --muted:#93a3c4; --accent:#4da3ff;
-  --up:#2fd08c; --down:#ff5d73; --warn:#ffc857;
-  --radius:14px; --font:"Segoe UI",system-ui,-apple-system,sans-serif;
+  --bg:#070b16; --bg2:#0c1222; --card:#111a2e; --card2:#16223b; --glass:rgba(22,34,59,.65);
+  --border:#22314f; --border2:#2d4170; --text:#e9eef9; --muted:#8fa0c2; --dim:#5f6f92;
+  --accent:#5b8cff; --accent2:#8b5cf6; --up:#22c983; --down:#ff5470; --warn:#ffbf47; --info:#38bdf8;
+  --radius:16px; --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.55}
-a{color:var(--accent)}
-/* ---- Gate ---- */
-#gate{position:fixed;inset:0;background:radial-gradient(ellipse at top,#132042,#0b1220 70%);z-index:1000;display:flex;align-items:center;justify-content:center;padding:1rem}
-#gate .box{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:2rem;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-#gate h1{font-size:1.4rem;margin-bottom:.4rem}
-#gate p{color:var(--muted);font-size:.9rem;margin-bottom:1.2rem}
-#gate input{width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:.7rem .9rem;border-radius:10px;font-size:1rem;text-align:center;letter-spacing:1px}
-#gate input:focus{outline:none;border-color:var(--accent)}
-#gate .err{color:var(--down);font-size:.85rem;height:1.2rem;margin-top:.5rem}
-#gate button{width:100%;background:var(--accent);color:#08111f;font-weight:700;border:none;padding:.7rem;border-radius:10px;cursor:pointer;font-size:1rem;margin-top:.6rem;font-family:inherit}
-body.locked main,body.locked header,body.locked footer,body.locked #tape{filter:blur(14px);pointer-events:none;user-select:none}
-/* ---- Ticker tape ---- */
-#tape{overflow:hidden;background:#0d1526;border-bottom:1px solid var(--border);white-space:nowrap;font-size:.85rem;padding:.35rem 0}
-#tape .in{display:inline-block;animation:scroll 45s linear infinite;padding-left:100%}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;font-size:15px;
+  background-image:radial-gradient(1200px 600px at 10% -10%,rgba(91,140,255,.14),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(139,92,246,.12),transparent 60%)}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+.mono{font-family:var(--mono)}
+.up{color:var(--up)} .down{color:var(--down)} .warn{color:var(--warn)} .muted{color:var(--muted)}
+
+/* ticker tape */
+#tape{overflow:hidden;background:#050812;border-bottom:1px solid var(--border);white-space:nowrap;font-size:.8rem;padding:.4rem 0;font-family:var(--mono)}
+#tape .in{display:inline-block;padding-left:100%;animation:scroll 55s linear infinite}
+#tape .itm{margin-right:2.2rem;color:var(--muted)} #tape .itm b{color:var(--text);margin-right:.4rem}
 @keyframes scroll{to{transform:translateX(-100%)}}
-#tape span.itm{margin-right:2.2rem;font-variant-numeric:tabular-nums}
-#tape .sym{color:var(--muted);font-weight:600;margin-right:.3rem}
-/* ---- Layout ---- */
-header{position:sticky;top:0;z-index:50;background:rgba(11,18,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
-.headwrap{max-width:1240px;margin:0 auto;padding:.7rem 1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
-.logo{font-weight:800;font-size:1.15rem;letter-spacing:.3px}
-.logo span{color:var(--accent)}
-nav{display:flex;gap:.25rem;flex-wrap:wrap}
-nav button{background:none;border:1px solid transparent;color:var(--muted);padding:.45rem .7rem;border-radius:9px;cursor:pointer;font-size:.9rem;font-family:inherit;transition:all .15s}
+
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(7,11,22,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.headwrap{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:1rem;padding:.7rem 1rem;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.15rem;display:flex;align-items:center;gap:.5rem;white-space:nowrap}
+.logo .dot{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:.95rem}
+.logo small{color:var(--muted);font-weight:500;font-size:.75rem;display:block;line-height:1}
+nav{display:flex;gap:.25rem;margin-left:auto;flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--muted);padding:.45rem .8rem;border-radius:10px;cursor:pointer;font:inherit;font-size:.87rem;font-weight:500;white-space:nowrap}
 nav button:hover{color:var(--text);background:var(--card)}
-nav button.active{color:#fff;background:var(--card2);border-color:var(--border)}
-main{max-width:1240px;margin:0 auto;padding:1.2rem 1rem 4rem}
-section.tab{display:none}
-section.tab.visible{display:block;animation:fade .3s ease}
-@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-h1{font-size:1.6rem;margin:.6rem 0 .3rem}
-h2{font-size:1.25rem;margin:1.6rem 0 .6rem;color:#cfe0ff}
-h3{font-size:1.02rem;margin:1rem 0 .4rem}
-p.lead{color:var(--muted);max-width:75ch}
-.grid{display:grid;gap:.9rem;margin-top:1rem}
-.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
-.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;transition:transform .15s,border-color .15s}
-.card:hover{transform:translateY(-2px);border-color:#33487a}
-.card h3{margin-top:0}
-.kpi{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;padding:.45rem 0;border-bottom:1px dashed #223052}
-.kpi:last-child{border-bottom:none}
-.kpi .sym{font-weight:600}
-.kpi .name{color:var(--muted);font-size:.78rem;display:block}
-.kpi .px{font-variant-numeric:tabular-nums;font-weight:700}
-.kpi .chg{font-size:.82rem;font-variant-numeric:tabular-nums;margin-left:.45rem}
-.up{color:var(--up)} .down{color:var(--down)}
-.badge{display:inline-block;font-size:.7rem;padding:.15rem .5rem;border-radius:99px;border:1px solid var(--border);color:var(--muted);vertical-align:middle}
-.badge.live{color:var(--up);border-color:var(--up)}
-.badge.demo{color:var(--warn);border-color:var(--warn)}
-.status{font-size:.78rem;color:var(--muted);margin-top:.5rem}
-canvas.spark{width:100%;height:120px}
-.tbl{width:100%;border-collapse:collapse;font-size:.9rem;margin:.6rem 0}
-.tbl th,.tbl td{padding:.5rem .6rem;text-align:left;border-bottom:1px solid var(--border)}
-.tbl th{color:var(--muted);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.4px}
-.tbl td.num{font-variant-numeric:tabular-nums;text-align:right}
-.tbl th.num{text-align:right}
-.tbl tr:hover td{background:rgba(77,163,255,.05)}
-/* ---- Timeline ---- */
-.timeline{position:relative;margin:1.4rem 0 1rem;padding-left:2.4rem}
-.timeline::before{content:"";position:absolute;left:16px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,var(--accent),var(--up))}
-.tl{position:relative;margin-bottom:1.4rem;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.9rem 1rem}
-.tl::before{content:attr(data-n);position:absolute;left:-2.4rem;top:.7rem;width:34px;height:34px;border-radius:50%;background:var(--card2);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent);font-size:.9rem}
-.tl h3{margin:0 0 .3rem}
-.tl p{font-size:.92rem;color:#c6d3ec}
-.tl .go{display:inline-block;margin-top:.5rem;font-size:.85rem;background:var(--bg2);border:1px solid var(--border);padding:.3rem .7rem;border-radius:8px;text-decoration:none}
-.tl .go:hover{border-color:var(--accent)}
-/* ---- News ---- */
-.news{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));margin-top:1rem}
-.nw{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.9rem;display:flex;flex-direction:column;gap:.4rem;transition:transform .15s,border-color .15s}
-.nw:hover{transform:translateY(-2px);border-color:#33487a}
-.nw .src{font-size:.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;font-weight:700}
-.nw a{color:var(--text);text-decoration:none;font-weight:600;font-size:.95rem;line-height:1.35}
-.nw a:hover{color:var(--accent)}
-.nw .tm{font-size:.75rem;color:var(--muted);margin-top:auto}
-/* ---- Misc ---- */
-.step{display:flex;gap:.9rem;margin:.9rem 0;align-items:flex-start}
-.step .n{flex:0 0 34px;height:34px;border-radius:50%;background:var(--card2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent)}
-.note{background:var(--bg2);border-left:3px solid var(--accent);padding:.7rem .9rem;border-radius:0 10px 10px 0;margin:.8rem 0;font-size:.92rem}
-.note.warn{border-left-color:var(--warn)}
-.checklist label{display:flex;gap:.6rem;align-items:flex-start;padding:.45rem .2rem;cursor:pointer;border-radius:8px}
-.checklist label:hover{background:var(--bg2)}
-.checklist input{margin-top:.3rem;accent-color:var(--accent)}
-.checklist .done{text-decoration:line-through;color:var(--muted)}
-.progress{height:8px;background:var(--bg2);border-radius:99px;overflow:hidden;margin:.5rem 0 1rem}
-.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--up));width:0%;transition:width .3s}
-fieldset{border:1px solid var(--border);border-radius:10px;padding:.9rem;margin:.8rem 0}
-legend{padding:0 .5rem;color:var(--muted);font-size:.85rem}
-label.f{display:block;font-size:.85rem;color:var(--muted);margin:.6rem 0 .2rem}
-input[type=number],input[type=text],input[type=password],select{width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:.55rem .7rem;border-radius:9px;font-size:.95rem;font-family:inherit}
+nav button.active{color:#fff;background:linear-gradient(135deg,rgba(91,140,255,.25),rgba(139,92,246,.25));border-color:var(--border2)}
+
+main{max-width:1280px;margin:0 auto;padding:1.5rem 1rem 3rem}
+section.tab{display:none;animation:fade .35s ease} section.tab.visible{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:1.9rem;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+h2{font-size:1.3rem;font-weight:700;margin:2.2rem 0 .8rem;letter-spacing:-.01em;display:flex;align-items:center;gap:.5rem}
+h3{font-size:1rem;font-weight:700;margin-bottom:.6rem;display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+p{margin-bottom:.6rem} .lead{color:var(--muted);max-width:860px;margin:.4rem 0 1.2rem}
+.grid{display:grid;gap:1rem} .g2{grid-template-columns:repeat(2,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))} .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.span2{grid-column:span 2}
+@media(max-width:980px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.g2,.g3,.g4{grid-template-columns:1fr}.span2{grid-column:auto} h1{font-size:1.5rem} nav{width:100%;flex-wrap:nowrap;overflow-x:auto;margin-left:0}}
+.card{background:var(--glass);border:1px solid var(--border);border-radius:var(--radius);padding:1.15rem;min-width:0;backdrop-filter:blur(6px)}
+.card.hl{border-color:var(--border2);background:linear-gradient(160deg,rgba(91,140,255,.12),rgba(17,26,46,.8) 50%)}
+.badge{font-size:.68rem;font-weight:700;padding:.15rem .5rem;border-radius:99px;background:var(--card2);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--border)}
+.badge.live{color:var(--up);border-color:rgba(34,201,131,.35);background:rgba(34,201,131,.08)}
+.badge.live::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--up);margin-right:5px;vertical-align:1px;animation:pulse 1.6s infinite}
+.badge.warn{color:var(--warn);border-color:rgba(255,191,71,.35);background:rgba(255,191,71,.08)}
+.badge.down{color:var(--down);border-color:rgba(255,84,112,.35);background:rgba(255,84,112,.08)}
+@keyframes pulse{50%{opacity:.25}}
+.status{font-size:.76rem;color:var(--dim);margin-top:.5rem}
+.note{background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.25);border-radius:12px;padding:.8rem 1rem;font-size:.88rem;color:#cfe6f7;margin:1rem 0}
+.note.warn{background:rgba(255,191,71,.07);border-color:rgba(255,191,71,.3);color:#f6e4bd}
+.note.bad{background:rgba(255,84,112,.07);border-color:rgba(255,84,112,.3);color:#f7cfd6}
+ul.clean{list-style:none} ul.clean li{padding:.35rem 0;border-bottom:1px dashed var(--border)} ul.clean li:last-child{border:0}
+ul.dots{padding-left:1.1rem} ul.dots li{margin:.3rem 0}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:1rem;align-items:stretch}
+@media(max-width:980px){.hero{grid-template-columns:1fr}}
+.bigpx{font-family:var(--mono);font-size:2.6rem;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.kv{display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--border);gap:.6rem}
+.kv:last-child{border:0} .kv .k{color:var(--muted);font-size:.85rem} .kv .v{font-family:var(--mono);font-weight:700;text-align:right}
+.qrow{display:grid;grid-template-columns:1fr auto auto;gap:.8rem;align-items:center;padding:.55rem 0;border-bottom:1px solid var(--border)}
+.qrow:last-child{border:0} .qrow .s{font-weight:700} .qrow .n{display:block;color:var(--muted);font-size:.76rem;font-weight:400}
+.qrow .p{font-family:var(--mono);font-weight:700} .qrow .c{font-family:var(--mono);font-size:.82rem;min-width:70px;text-align:right;padding:.15rem .45rem;border-radius:7px}
+.c.up{background:rgba(34,201,131,.12)} .c.down{background:rgba(255,84,112,.12)}
+
+/* gauge */
+.phase{display:flex;gap:4px;margin:.8rem 0 .4rem}
+.phase div{flex:1;height:10px;border-radius:4px;background:var(--card2);position:relative}
+.phase div.on{box-shadow:0 0 0 2px #fff inset}
+.phase-l{display:flex;justify-content:space-between;font-size:.68rem;color:var(--dim)}
+.guru-msg{font-size:1.02rem;line-height:1.55;margin:.6rem 0}
+.guru-avatar{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:1.5rem;flex-shrink:0}
+.guru-head{display:flex;gap:.8rem;align-items:center;margin-bottom:.5rem}
+.action{display:flex;gap:.7rem;align-items:flex-start;padding:.6rem .7rem;border-radius:11px;background:var(--bg2);border:1px solid var(--border);margin:.4rem 0;font-size:.9rem}
+.action .ic{font-size:1.15rem;line-height:1.3}
+
+/* forms */
+label{display:block;font-size:.8rem;color:var(--muted);margin:.65rem 0 .25rem;font-weight:500}
+input[type=number],input[type=text],select{width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:.6rem .75rem;border-radius:10px;font:inherit;font-size:.92rem}
 input:focus,select:focus{outline:none;border-color:var(--accent)}
-button.btn{background:var(--accent);color:#08111f;font-weight:700;border:none;padding:.6rem 1.1rem;border-radius:9px;cursor:pointer;font-size:.95rem;font-family:inherit;margin-top:.8rem}
-button.btn.sec{background:var(--card2);color:var(--text);border:1px solid var(--border)}
-.big{font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums}
-.pills{display:flex;gap:.4rem;flex-wrap:wrap;margin:.6rem 0}
-.pills button{background:var(--bg2);border:1px solid var(--border);color:var(--muted);padding:.35rem .8rem;border-radius:99px;cursor:pointer;font-size:.85rem;font-family:inherit}
-.pills button.on{color:#fff;border-color:var(--accent);background:rgba(77,163,255,.15)}
-.disclaimer{margin-top:2.5rem;padding:1rem;border:1px solid var(--warn);border-radius:var(--radius);background:rgba(255,200,87,.06);font-size:.85rem;color:#e8dcae}
-footer{border-top:1px solid var(--border);color:var(--muted);font-size:.8rem;text-align:center;padding:1.2rem}
-details{background:var(--card);border:1px solid var(--border);border-radius:10px;margin:.5rem 0;padding:.6rem .9rem}
-summary{cursor:pointer;font-weight:600}
-details[open]{padding-bottom:.9rem}
-.links li{margin:.35rem 0}
-@media(max-width:640px){ nav{width:100%;overflow-x:auto;flex-wrap:nowrap} h1{font-size:1.3rem} }
+input[type=range]{width:100%;accent-color:var(--accent)}
+.btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:700;border:none;padding:.65rem 1.1rem;border-radius:10px;cursor:pointer;font:inherit;font-size:.92rem}
+.btn.ghost{background:var(--card2);border:1px solid var(--border);color:var(--text)}
+.seg{display:flex;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;background:none;border:0;color:var(--muted);padding:.45rem .3rem;border-radius:8px;cursor:pointer;font:inherit;font-size:.82rem;font-weight:600}
+.seg button.on{background:var(--card2);color:#fff;box-shadow:0 0 0 1px var(--border2)}
+.chk{display:flex;align-items:center;gap:.5rem;font-size:.88rem;margin:.5rem 0;cursor:pointer;color:var(--text)}
+.chk input{accent-color:var(--accent);width:17px;height:17px}
+
+/* stepper */
+.steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.5rem;margin:1rem 0}
+@media(max-width:980px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.step{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:.8rem;cursor:pointer;transition:.2s;position:relative}
+.step:hover{border-color:var(--border2);transform:translateY(-2px)}
+.step.on{border-color:var(--accent);background:linear-gradient(160deg,rgba(91,140,255,.18),var(--card))}
+.step .n{font-family:var(--mono);font-size:.72rem;color:var(--accent);font-weight:700}
+.step .t{font-weight:700;font-size:.88rem;line-height:1.3;margin-top:.2rem}
+.step .e{font-size:1.4rem}
+.stepdetail{min-height:150px}
+
+/* chart */
+.chartbox{position:relative;height:280px} .chartbox.sm{height:220px} .chartbox.lg{height:340px}
+.tv{height:460px;border-radius:12px;overflow:hidden} .tv.sm{height:220px} .tv.md{height:400px}
+.stat{display:flex;flex-direction:column;gap:.15rem}
+.stat .l{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.stat .v{font-family:var(--mono);font-size:1.55rem;font-weight:700;line-height:1.2}
+.stat .s{font-size:.78rem;color:var(--dim)}
+
+/* table */
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:.55rem .6rem;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.76rem;text-transform:uppercase;letter-spacing:.04em}
+td.num{font-family:var(--mono);text-align:right;white-space:nowrap}
+
+/* risk */
+.risk{border-left:4px solid var(--warn)} .risk.high{border-left-color:var(--down)} .risk.med{border-left-color:var(--warn)} .risk.low{border-left-color:var(--info)}
+.lvl{display:flex;gap:3px;margin:.3rem 0 .6rem} .lvl i{width:22px;height:6px;border-radius:3px;background:var(--card2)} .lvl i.f{background:currentColor}
+details{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:.7rem .9rem;margin:.5rem 0}
+details summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:.5rem}
+.timeline{border-left:2px solid var(--border2);padding-left:1rem;margin:.6rem 0}
+.timeline div{position:relative;margin:.65rem 0;font-size:.9rem}
+.timeline div::before{content:"";position:absolute;left:-1.42rem;top:.45rem;width:10px;height:10px;border-radius:50%;background:var(--accent2);box-shadow:0 0 0 3px var(--bg)}
+.timeline div>b:first-child{font-family:var(--mono);color:var(--accent);font-size:.82rem;margin-right:.3rem}
+
+/* chat */
+.chat{height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:.55rem;padding:.4rem;background:var(--bg2);border-radius:12px;border:1px solid var(--border)}
+.msg{max-width:88%;padding:.6rem .8rem;border-radius:13px;font-size:.9rem;line-height:1.5}
+.msg.bot{background:var(--card2);border:1px solid var(--border);align-self:flex-start;border-top-left-radius:4px}
+.msg.me{background:linear-gradient(135deg,var(--accent),var(--accent2));align-self:flex-end;border-top-right-radius:4px}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.6rem 0}
+.chips button{background:var(--card2);border:1px solid var(--border);color:var(--muted);border-radius:99px;padding:.3rem .7rem;font:inherit;font-size:.78rem;cursor:pointer}
+.chips button:hover{color:#fff;border-color:var(--border2)}
+.chatin{display:flex;gap:.5rem;margin-top:.5rem}
+
+.srcgrid a{display:block;padding:.5rem .7rem;border-radius:9px;background:var(--bg2);border:1px solid var(--border);margin:.35rem 0;font-size:.86rem;color:var(--text)}
+.srcgrid a:hover{border-color:var(--accent);text-decoration:none}
+.srcgrid a span{display:block;color:var(--dim);font-size:.74rem}
+.pbar{height:10px;background:var(--bg2);border-radius:99px;overflow:hidden;border:1px solid var(--border)}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--up),var(--accent));width:0;transition:.4s}
+footer{border-top:1px solid var(--border);padding:1.5rem 1rem;color:var(--dim);font-size:.8rem;max-width:1280px;margin:0 auto}
 </style>
 </head>
-<body class="locked">
-
-<!-- ============ PUERTA DE ACCESO ============ -->
-<div id="gate">
-  <div class="box">
-    <div style="font-size:2.2rem">🔐</div>
-    <h1>Portal privado BolsaVL</h1>
-    <p>Ingresa tu clave de acceso para ver el dashboard y las guías.</p>
-    <input type="password" id="gateKey" placeholder="Clave de acceso" autocomplete="off">
-    <div class="err" id="gateErr"></div>
-    <button onclick="tryGate()">Entrar</button>
-  </div>
-</div>
+<body>
 
 <div id="tape"><div class="in" id="tapeIn">Cargando cotizaciones…</div></div>
 
 <header>
   <div class="headwrap">
-    <div class="logo">📈 Bolsa<span>VL</span></div>
+    <div class="logo"><div class="dot">📈</div><div>Gurú S&amp;P 500<small>Tu analista personal · Perú</small></div></div>
     <nav id="nav">
-      <button data-tab="dashboard" class="active">Dashboard</button>
-      <button data-tab="noticias">Noticias</button>
-      <button data-tab="conceptos">Cómo funciona</button>
-      <button data-tab="peru">Perú (BVL)</button>
-      <button data-tab="fondos">Fondos mutuos</button>
-      <button data-tab="usa">EE.UU. y Mercado Global</button>
-      <button data-tab="checklist">Mi checklist</button>
-      <button data-tab="calc">Calculadora</button>
+      <button data-tab="guru" class="active">🧠 Mi gurú</button>
+      <button data-tab="mercado">📊 Mercado en vivo</button>
+      <button data-tab="guia">🧭 Guía visual</button>
+      <button data-tab="peru">🇵🇪 Cómo invertir desde Perú</button>
+      <button data-tab="banca">🏦 Banca y tasas</button>
+      <button data-tab="riesgos">⚠️ Riesgos</button>
+      <button data-tab="fuentes">📚 Fuentes</button>
     </nav>
   </div>
 </header>
 
 <main>
 
-<!-- ============ DASHBOARD ============ -->
-<section class="tab visible" id="tab-dashboard">
-  <h1>Dashboard de mercados <span class="badge live" id="liveBadge">EN VIVO</span></h1>
-  <p class="lead">Tipo de cambio y criptomonedas desde APIs públicas; acciones e índices en tiempo real vía Finnhub. Todo se refresca automáticamente cada 60 segundos.</p>
+<!-- ======================= GURÚ ======================= -->
+<section class="tab visible" id="tab-guru">
+  <h1>Tu gurú del S&amp;P 500 <span class="badge live" id="liveBadge">en vivo</span></h1>
+  <p class="lead">Lee el mercado en tiempo real, cruza esos datos con tu perfil y te dice <strong>qué hacer hoy</strong> con reglas de inversión probadas: aportes periódicos, diversificación, costos bajos y disciplina.</p>
 
+  <div class="hero">
+    <div class="card hl">
+      <div class="guru-head">
+        <div class="guru-avatar">🧠</div>
+        <div><h3 style="margin:0">Lectura del mercado ahora</h3><div class="status" style="margin:0" id="guruTime">Analizando…</div></div>
+      </div>
+      <div class="grid g3" style="margin:.6rem 0">
+        <div class="stat"><span class="l">SPY (ETF S&amp;P 500)</span><span class="v" id="spyPx">—</span><span class="s" id="spyChg">—</span></div>
+        <div class="stat"><span class="l">Distancia al máximo 52s</span><span class="v" id="spyDD">—</span><span class="s" id="spyHi">—</span></div>
+        <div class="stat"><span class="l">USD/PEN</span><span class="v" id="penPx">—</span><span class="s">tipo de cambio referencial</span></div>
+      </div>
+      <div class="phase" id="phaseBar"><div style="background:#22c983"></div><div style="background:#7bd36b"></div><div style="background:#ffbf47"></div><div style="background:#ff8a4c"></div><div style="background:#ff5470"></div></div>
+      <div class="phase-l"><span>Máximos</span><span>Retroceso</span><span>Corrección</span><span>Caída fuerte</span><span>Bajista</span></div>
+      <div class="guru-msg" id="guruMsg">Cargando la lectura del gurú…</div>
+      <div id="guruActions"></div>
+    </div>
+
+    <div class="card">
+      <h3>👤 Tu perfil de inversionista</h3>
+      <div class="grid g2" style="gap:.2rem .8rem">
+        <div><label>Edad</label><input type="number" id="pAge" value="32" min="18" max="90"></div>
+        <div><label>Horizonte (años)</label><input type="number" id="pHz" value="15" min="1" max="50"></div>
+        <div><label>Aporte mensual (US$)</label><input type="number" id="pMon" value="200" min="0"></div>
+        <div><label>Capital inicial (US$)</label><input type="number" id="pIni" value="1000" min="0"></div>
+      </div>
+      <label>Si el mercado cae 25%, yo…</label>
+      <div class="seg" id="pRisk">
+        <button data-r="c">Vendería todo</button><button data-r="m" class="on">Esperaría</button><button data-r="a">Compraría más</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="pEm" checked> Tengo fondo de emergencia (3–6 meses de gastos)</label>
+      <label class="chk"><input type="checkbox" id="pDebt"> Tengo deuda de tarjeta de crédito o préstamo caro</label>
+      <div class="status">Tu perfil se guarda solo en este navegador.</div>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:1rem">
+    <div class="card">
+      <h3>🥧 Tu asignación sugerida</h3>
+      <div class="chartbox sm"><canvas id="allocChart"></canvas></div>
+      <div class="status" id="allocTxt"></div>
+    </div>
+    <div class="card span2">
+      <h3>🚀 Proyección de tu plan <span class="badge">3 escenarios</span></h3>
+      <div class="chartbox sm"><canvas id="projChart"></canvas></div>
+      <div class="status" id="projTxt"></div>
+    </div>
+  </div>
+
+  <h2>💬 Pregúntale al gurú</h2>
+  <div class="grid g2">
+    <div class="card">
+      <div class="chat" id="chat"></div>
+      <div class="chips" id="chips">
+        <button>¿Qué ETF compro?</button><button>¿Es buen momento para entrar?</button><button>¿Qué hago si el mercado cae?</button>
+        <button>¿Qué broker uso desde Perú?</button><button>¿Cuánto pago de impuestos?</button><button>¿Qué es UCITS?</button>
+        <button>¿Invierto o pago mi tarjeta?</button><button>¿Qué es el riesgo cuántico?</button>
+      </div>
+      <div class="chatin"><input type="text" id="chatIn" placeholder="Escribe tu pregunta: VOO, DCA, caída, impuestos, BVL…"><button class="btn" id="chatBtn">Enviar</button></div>
+    </div>
+    <div class="card">
+      <h3>📌 Las 7 reglas de oro del gurú</h3>
+      <ul class="clean">
+        <li>1️⃣ <strong>Primero tu colchón</strong>: fondo de emergencia de 3–6 meses en un depósito a plazo o cuenta de ahorro.</li>
+        <li>2️⃣ <strong>Mata la deuda cara</strong>: una tarjeta al ~74% TEA destruye cualquier rentabilidad de bolsa.</li>
+        <li>3️⃣ <strong>Compra el índice, no la apuesta</strong>: un ETF del S&amp;P 500 te da 500 empresas en una sola compra.</li>
+        <li>4️⃣ <strong>Costos al mínimo</strong>: busca un gasto anual (TER) de 0,03%–0,10%. Cada 1% anual es mucho dinero a 30 años.</li>
+        <li>5️⃣ <strong>Aporta cada mes (DCA)</strong>: el mismo monto, el mismo día, sin importar las noticias.</li>
+        <li>6️⃣ <strong>No vendas en pánico</strong>: todas las caídas del S&amp;P 500 se han recuperado; quien vendió, perdió la recuperación.</li>
+        <li>7️⃣ <strong>Rebalancea una vez al año</strong> y declara tus ganancias a SUNAT.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= MERCADO ======================= -->
+<section class="tab" id="tab-mercado">
+  <h1>Mercado en vivo</h1>
+  <p class="lead">Gráfico profesional del SPY con indicadores, termómetro técnico, mapa de calor de las 500 empresas y el contexto macro que mueve al índice.</p>
+
+  <div class="grid g4" id="macroStats">
+    <div class="card"><div class="stat"><span class="l">S&amp;P 500 cierre 30-nov-2026</span><span class="v">7.344,73</span><span class="s"><span class="down">▼ 3,10%</span> en noviembre · peor noviembre desde 2008</span></div></div>
+    <div class="card"><div class="stat"><span class="l">Máximo histórico</span><span class="v">7.818,93</span><span class="s">6-oct-2026 · índice ~6% por debajo</span></div></div>
+    <div class="card"><div class="stat"><span class="l">Tasa Fed (rango)</span><span class="v">3,75–4,00%</span><span class="s">Subió en sept.; reunión 9–10 dic.</span></div></div>
+    <div class="card"><div class="stat"><span class="l">Inflación PCE subyacente</span><span class="v">3,3%</span><span class="s">oct-2026, interanual · meta Fed 2%</span></div></div>
+  </div>
+  <div class="status">Datos de contexto al 3-dic-2026 (Bloomberg Línea, 24/7 Wall St, Reserva Federal). Los precios en vivo están en los gráficos.</div>
+
+  <div class="grid g3" style="margin-top:1rem">
+    <div class="card span2">
+      <h3>📈 SPY — gráfico interactivo <span class="badge live">TradingView</span></h3>
+      <div class="tv" id="tvChart"></div>
+    </div>
+    <div class="card">
+      <h3>🎯 Termómetro técnico</h3>
+      <div class="tv md" id="tvTech"></div>
+      <div class="status">Resume medias móviles y osciladores. Es una señal de <strong>corto plazo</strong>; para un inversionista de largo plazo sirve para no comprar con euforia, no para hacer trading.</div>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:1rem">
+    <div class="card"><h3>😱 VIX — índice del miedo</h3><div class="tv sm" id="tvVix"></div><div class="status">&lt;15 calma · 15–25 normal · &gt;30 pánico (históricamente, buenas épocas para seguir aportando).</div></div>
+    <div class="card"><h3>🏛️ Bono EE.UU. 10 años</h3><div class="tv sm" id="tvBond"></div><div class="status">Si el rendimiento sube rápido, las acciones suelen sufrir (compiten con un activo “seguro”).</div></div>
+    <div class="card"><h3>💵 Dólar / Sol</h3><div class="tv sm" id="tvPen"></div><div class="status">Invertir en el S&amp;P 500 también es invertir en dólares: si el sol se deprecia, ganas extra en soles.</div></div>
+  </div>
+
+  <h2>🗺️ Mapa de calor del S&amp;P 500</h2>
+  <div class="card"><div class="tv" id="tvHeat" style="height:520px"></div>
+  <div class="status">Tamaño = valor de mercado; color = variación del día. Fíjate cuánto pesan unas pocas tecnológicas: es el principal riesgo de concentración del índice.</div></div>
+
+  <h2>⚡ ETFs del S&amp;P 500 en tiempo real</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Cotizaciones <span class="badge" id="stockBadge">—</span></h3><div id="etfList"><div class="status">Cargando…</div></div><div class="status" id="etfStatus"></div></div>
+    <div class="card"><h3>🏆 Gigantes que mueven el índice</h3><div id="megaList"><div class="status">Cargando…</div></div><div class="status">Las 7 mayores pesan alrededor de un tercio del S&amp;P 500.</div></div>
+  </div>
+
+  <h2>📰 Titulares del mercado</h2>
+  <div class="grid g3" id="newsGrid"><div class="status">Cargando noticias…</div></div>
+  <div class="status" id="newsStatus"></div>
+</section>
+
+<!-- ======================= GUÍA VISUAL ======================= -->
+<section class="tab" id="tab-guia">
+  <h1>Guía visual: invertir en el S&amp;P 500 con buenas prácticas</h1>
+  <p class="lead">Cada gráfico responde una pregunta clave. Mueve los controles y mira con datos reales por qué funcionan las buenas prácticas.</p>
+
+  <div class="steps" id="steps">
+    <div class="step on" data-s="0"><div class="e">🛟</div><div class="n">PASO 1</div><div class="t">Fondo de emergencia</div></div>
+    <div class="step" data-s="1"><div class="e">💳</div><div class="n">PASO 2</div><div class="t">Elimina deuda cara</div></div>
+    <div class="step" data-s="2"><div class="e">🏦</div><div class="n">PASO 3</div><div class="t">Abre tu broker</div></div>
+    <div class="step" data-s="3"><div class="e">🧺</div><div class="n">PASO 4</div><div class="t">Elige tu ETF</div></div>
+    <div class="step" data-s="4"><div class="e">📅</div><div class="n">PASO 5</div><div class="t">Aporta cada mes</div></div>
+    <div class="step" data-s="5"><div class="e">🧘</div><div class="n">PASO 6</div><div class="t">Aguanta las caídas</div></div>
+    <div class="step" data-s="6"><div class="e">⚖️</div><div class="n">PASO 7</div><div class="t">Rebalancea y declara</div></div>
+  </div>
+  <div class="card stepdetail" id="stepDetail"></div>
+
+  <h2>1 · ¿Qué tan seguido gana el S&amp;P 500?</h2>
+  <div class="card">
+    <div class="grid g4" style="margin-bottom:.8rem">
+      <div class="stat"><span class="l">Años positivos</span><span class="v up" id="yrPos">—</span><span class="s">1995–2025</span></div>
+      <div class="stat"><span class="l">Años negativos</span><span class="v down" id="yrNeg">—</span><span class="s">ocurren, pero son minoría</span></div>
+      <div class="stat"><span class="l">Retorno anual promedio</span><span class="v" id="yrAvg">—</span><span class="s">compuesto, con dividendos</span></div>
+      <div class="stat"><span class="l">Peor año</span><span class="v down">−37,0%</span><span class="s">2008 · se recuperó en ~4 años</span></div>
+    </div>
+    <div class="chartbox"><canvas id="annualChart"></canvas></div>
+    <div class="status">Retorno total anual (con dividendos reinvertidos). Fuente: S&amp;P Dow Jones Indices / datos históricos públicos; 2025 aproximado.</div>
+  </div>
+
+  <h2>2 · Aportar cada mes (DCA) vs. intentar adivinar</h2>
   <div class="grid g3">
     <div class="card">
-      <h3>💱 Tipo de cambio <span class="badge live">open.er-api.com</span></h3>
-      <div id="fxList"><div class="status">Cargando…</div></div>
-      <div class="status" id="fxStatus"></div>
+      <label>Año de inicio: <b id="dcaYL">2000</b></label><input type="range" id="dcaY" min="1995" max="2020" value="2000">
+      <label>Aporte mensual: <b id="dcaML">US$200</b></label><input type="range" id="dcaM" min="50" max="2000" step="50" value="200">
+      <div style="margin-top:1rem">
+        <div class="kv"><span class="k">Total aportado</span><span class="v" id="dcaInv">—</span></div>
+        <div class="kv"><span class="k">Valor al cierre 2025</span><span class="v up" id="dcaVal">—</span></div>
+        <div class="kv"><span class="k">Multiplicador</span><span class="v" id="dcaX">—</span></div>
+      </div>
+      <div class="note" style="font-size:.82rem">Prueba empezar en <b>2000</b>, justo antes de dos crisis enormes: aun así, aportando cada mes sin parar, el resultado es positivo. El secreto no fue el momento de entrada, sino <b>no detenerse</b>.</div>
     </div>
+    <div class="card span2"><div class="chartbox lg"><canvas id="dcaChart"></canvas></div></div>
+  </div>
+
+  <h2>3 · Las caídas son temporales: anatomía de los mercados bajistas</h2>
+  <div class="grid g3">
+    <div class="card span2"><div class="chartbox"><canvas id="bearChart"></canvas></div></div>
     <div class="card">
-      <h3>🪙 Criptomonedas <span class="badge live">CoinGecko</span></h3>
-      <div id="cryptoList"><div class="status">Cargando…</div></div>
-      <div class="status" id="cryptoStatus"></div>
-    </div>
-    <div class="card">
-      <h3>📊 Acciones e índices <span class="badge" id="stockBadge">—</span></h3>
-      <div id="stockList"><div class="status">Cargando…</div></div>
-      <div class="status" id="stockStatus"></div>
+      <h3>Lo que enseñan las crisis</h3>
+      <ul class="clean" style="font-size:.88rem">
+        <li><b>2000–02 (puntocom):</b> −49%. Recuperación lenta (~7 años en precio).</li>
+        <li><b>2007–09 (crisis financiera):</b> −57%. Recuperado en 2013.</li>
+        <li><b>2020 (COVID):</b> −34% en 33 días; recuperado en ~5 meses.</li>
+        <li><b>2022 (inflación/Fed):</b> −25%; recuperado en enero 2024.</li>
+        <li><b>2025 (aranceles):</b> −19%; recuperado en ~3 meses.</li>
+        <li><b>Nov-2026:</b> −8,4% en una semana; el índice sigue ~6% bajo su récord.</li>
+      </ul>
+      <div class="note warn" style="font-size:.82rem">Por eso el S&amp;P 500 es para dinero que <b>no necesitarás en 5+ años</b>.</div>
     </div>
   </div>
 
-  <h2>🌎 Mercado Global BVL — cotizaciones por sector</h2>
-  <p class="lead">Estas empresas extranjeras también están listadas en el Mercado Global de la BVL: puedes comprarlas con tu SAB peruana. Elige un sector para ver sus precios en vivo (cotización de origen en EE.UU.):</p>
-  <div class="pills" id="secPills">
-    <button data-sec="tech" class="on">💻 Tecnológicas</button>
-    <button data-sec="food">🍔 Alimentos y consumo</button>
-    <button data-sec="etf">🧺 ETFs e índices</button>
-    <button data-sec="peru">🇵🇪 Peruanas en NYSE</button>
+  <h2>4 · El costo silencioso: comisiones</h2>
+  <div class="grid g3">
+    <div class="card">
+      <label>Inversión inicial: <b id="feePL">US$10.000</b></label><input type="range" id="feeP" min="1000" max="100000" step="1000" value="10000">
+      <label>Años: <b id="feeYL">30</b></label><input type="range" id="feeY" min="5" max="40" value="30">
+      <div style="margin-top:1rem">
+        <div class="kv"><span class="k">ETF 0,03% anual</span><span class="v up" id="feeA">—</span></div>
+        <div class="kv"><span class="k">Fondo 1,0% anual</span><span class="v warn" id="feeB">—</span></div>
+        <div class="kv"><span class="k">Fondo 2,0% anual</span><span class="v down" id="feeC">—</span></div>
+        <div class="kv"><span class="k">Lo que te “come” el 2%</span><span class="v down" id="feeLost">—</span></div>
+      </div>
+    </div>
+    <div class="card span2"><div class="chartbox lg"><canvas id="feeChart"></canvas></div><div class="status">Supuesto: 8% anual bruto antes de comisiones.</div></div>
   </div>
-  <div class="card"><div id="secList"><div class="status">Cargando…</div></div><div class="status" id="secStatus"></div></div>
+
+  <h2>5 · Calculadora de interés compuesto</h2>
+  <div class="grid g3">
+    <div class="card">
+      <label>Capital inicial (US$)</label><input type="number" id="cP" value="1000">
+      <label>Aporte mensual (US$)</label><input type="number" id="cA" value="200">
+      <label>Rentabilidad anual esperada (%)</label><input type="number" id="cR" value="8" step="0.5">
+      <label>Años</label><input type="number" id="cY" value="20" min="1" max="50">
+      <label>Inflación anual (%)</label><input type="number" id="cI" value="3" step="0.5">
+      <div style="margin-top:1rem">
+        <div class="kv"><span class="k">Aportado</span><span class="v" id="cOutA">—</span></div>
+        <div class="kv"><span class="k">Intereses ganados</span><span class="v up" id="cOutI">—</span></div>
+        <div class="kv"><span class="k">Valor final</span><span class="v" id="cOutF">—</span></div>
+        <div class="kv"><span class="k">En poder de compra de hoy</span><span class="v muted" id="cOutR">—</span></div>
+      </div>
+    </div>
+    <div class="card span2"><div class="chartbox lg"><canvas id="calcChart"></canvas></div></div>
+  </div>
+</section>
+
+<!-- ======================= PERÚ ======================= -->
+<section class="tab" id="tab-peru">
+  <h1>Cómo invertir en el S&amp;P 500 desde Perú</h1>
+  <p class="lead">Tres caminos reales, con sus pros y contras. Elige según cuánto quieres invertir y qué tan cómodo estás con plataformas en inglés.</p>
+
+  <div class="grid g3">
+    <div class="card hl">
+      <h3>🇵🇪 Ruta 1 · SAB peruana (Mercado Global BVL)</h3>
+      <p class="muted" style="font-size:.88rem">Compras SPY, VOO o IVV en soles/dólares a través de una SAB autorizada por la SMV; los valores quedan registrados en Cavali a tu nombre.</p>
+      <ul class="dots" style="font-size:.88rem"><li>✅ Regulado por la SMV, en español, tributación local.</li><li>✅ Ideal para empezar o montos medianos.</li><li>⚠️ Comisiones por operación más altas; menor liquidez.</li></ul>
+      <a href="https://www.bvl.com.pe/mercado/participantes" target="_blank" rel="noopener">→ Lista oficial de SABs</a>
+    </div>
+    <div class="card">
+      <h3>🌎 Ruta 2 · Broker internacional</h3>
+      <p class="muted" style="font-size:.88rem">Cuenta directa en un broker extranjero que acepte residentes peruanos (p. ej. Interactive Brokers). Envías dólares por transferencia.</p>
+      <ul class="dots" style="font-size:.88rem"><li>✅ Comisiones muy bajas y acceso a ETFs UCITS.</li><li>✅ Fracciones de acciones en muchos casos.</li><li>⚠️ Llenas el formulario W-8BEN; verifica al broker en FINRA BrokerCheck.</li></ul>
+      <a href="https://brokercheck.finra.org/" target="_blank" rel="noopener">→ Verificar broker en FINRA</a>
+    </div>
+    <div class="card">
+      <h3>🏦 Ruta 3 · Fondo mutuo local</h3>
+      <p class="muted" style="font-size:.88rem">Algunas SAF peruanas ofrecen fondos de renta variable internacional que replican o siguen al S&amp;P 500.</p>
+      <ul class="dots" style="font-size:.88rem"><li>✅ Desde la app de tu banco, montos pequeños.</li><li>⚠️ Comisión anual mucho mayor (revisa el gráfico de comisiones).</li><li>⚠️ Lee el reglamento y la hoja resumen.</li></ul>
+      <a href="https://www.smv.gob.pe/" target="_blank" rel="noopener">→ Fondos registrados en la SMV</a>
+    </div>
+  </div>
+
+  <h2>🧺 Comparador de ETFs del S&amp;P 500</h2>
+  <div class="card tablewrap">
+    <table>
+      <thead><tr><th>ETF</th><th>Gestora</th><th>Domicilio</th><th class="num">Gasto anual</th><th>Dividendos</th><th>Retención a peruanos</th><th>Comentario del gurú</th></tr></thead>
+      <tbody>
+        <tr><td><b>VOO</b></td><td>Vanguard</td><td>EE.UU.</td><td class="num">0,03%</td><td>Reparte</td><td class="down">30% de dividendos</td><td>Muy popular y barato. Ojo con el impuesto sucesorio de EE.UU. para no residentes.</td></tr>
+        <tr><td><b>IVV</b></td><td>iShares (BlackRock)</td><td>EE.UU.</td><td class="num">0,03%</td><td>Reparte</td><td class="down">30%</td><td>Equivalente a VOO.</td></tr>
+        <tr><td><b>SPY</b></td><td>State Street</td><td>EE.UU.</td><td class="num">0,0945%</td><td>Reparte</td><td class="down">30%</td><td>El más líquido del mundo; más caro para largo plazo.</td></tr>
+        <tr><td><b>SPYM</b> (antes SPLG)</td><td>State Street</td><td>EE.UU.</td><td class="num">0,02%</td><td>Reparte</td><td class="down">30%</td><td>Precio por acción bajo, ideal para aportes pequeños.</td></tr>
+        <tr><td><b>CSPX</b></td><td>iShares</td><td>Irlanda (UCITS)</td><td class="num">0,07%</td><td>Acumula</td><td class="up">15% interno, sin retención directa</td><td>Favorito para no residentes: reinvierte dividendos y evita el impuesto sucesorio de EE.UU.</td></tr>
+        <tr><td><b>VUAA</b></td><td>Vanguard</td><td>Irlanda (UCITS)</td><td class="num">0,07%</td><td>Acumula</td><td class="up">15% interno</td><td>Alternativa a CSPX; cotiza en Londres/Ámsterdam.</td></tr>
+      </tbody>
+    </table>
+    <div class="status">Gastos anuales según las gestoras; pueden cambiar. Los ETFs UCITS suelen estar disponibles en brokers internacionales, no siempre en la BVL. Confirma condiciones antes de comprar.</div>
+  </div>
+
+  <h2>✅ Checklist para empezar</h2>
+  <div class="grid g2">
+    <div class="card" id="checklist">
+      <div class="pbar"><i id="pbar"></i></div><div class="status" id="ptext"></div>
+      <label class="chk"><input type="checkbox" data-k="em"> Tengo fondo de emergencia de 3–6 meses</label>
+      <label class="chk"><input type="checkbox" data-k="debt"> No tengo deudas de tarjeta ni préstamos caros</label>
+      <label class="chk"><input type="checkbox" data-k="goal"> Definí meta, horizonte (5+ años) y aporte mensual</label>
+      <label class="chk"><input type="checkbox" data-k="route"> Elegí ruta: SAB, broker internacional o fondo</label>
+      <label class="chk"><input type="checkbox" data-k="verify"> Verifiqué la entidad en SMV o FINRA</label>
+      <label class="chk"><input type="checkbox" data-k="account"> Abrí la cuenta (DNI, comprobante de domicilio, W-8BEN si aplica)</label>
+      <label class="chk"><input type="checkbox" data-k="etf"> Elegí ETF de bajo costo (VOO, IVV, CSPX…)</label>
+      <label class="chk"><input type="checkbox" data-k="auto"> Programé el aporte mensual con fecha fija</label>
+      <label class="chk"><input type="checkbox" data-k="2fa"> Activé 2FA (app autenticadora o llave física) en broker y correo</label>
+      <label class="chk"><input type="checkbox" data-k="tax"> Guardo mis estados de cuenta para declarar a SUNAT</label>
+      <button class="btn ghost" style="margin-top:.6rem" id="resetChk">Reiniciar</button>
+    </div>
+    <div class="card">
+      <h3>🧾 Impuestos en Perú (resumen orientativo)</h3>
+      <ul class="clean" style="font-size:.88rem">
+        <li><b>Ganancias por vender valores</b> son rentas de capital (2.ª categoría). En valores del extranjero se suman a tu renta de fuente extranjera y la tasa efectiva habitual es <b>5%</b> sobre la ganancia neta.</li>
+        <li><b>Dividendos de ETFs de EE.UU.:</b> EE.UU. retiene 30% en origen (Perú no tiene convenio para evitar doble imposición con EE.UU.).</li>
+        <li><b>Valores negociados en la BVL</b> pueden tener exoneraciones temporales para ciertas acciones líquidas: confirma la vigencia en SUNAT.</li>
+        <li>Declara en la <b>Renta Anual</b> (marzo–abril) con tus estados de cuenta.</li>
+      </ul>
+      <div class="note warn" style="font-size:.82rem">Las reglas tributarias cambian. Confírmalo en <a href="https://www.sunat.gob.pe/" target="_blank" rel="noopener">SUNAT</a> o con un contador.</div>
+      <h3 style="margin-top:1rem">🚩 Señales de estafa</h3>
+      <ul class="dots" style="font-size:.88rem"><li>“Rentabilidad garantizada” o “sin riesgo”.</li><li>“Asesores” por WhatsApp, Telegram o redes.</li><li>Presión para depositar rápido o ganar por referir.</li><li>Plataformas que no figuran en SMV ni FINRA.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= BANCA ======================= -->
+<section class="tab" id="tab-banca">
+  <h1>Banca peruana: tasas, normativa y lo que significa para ti</h1>
+  <p class="lead">Antes de invertir en bolsa, compara: ¿cuánto pagas por tus deudas y cuánto te paga un depósito? Datos de la SBS y el BCRP al cierre de noviembre de 2026.</p>
+
+  <div class="grid g4">
+    <div class="card"><div class="stat"><span class="l">Tasa de referencia BCRP</span><span class="v">4,50%</span><span class="s"><span class="up">▲ +0,25</span> el 12-nov-2026 · 1.ª alza desde ene-2023</span></div></div>
+    <div class="card"><div class="stat"><span class="l">Inflación Lima (12 m)</span><span class="v down">6,27%</span><span class="s">nov-2026 · meta BCRP 1%–3%</span></div></div>
+    <div class="card"><div class="stat"><span class="l">Próxima decisión BCRP</span><span class="v">10-dic</span><span class="s">Analistas esperan 4,75% (dic. o ene.)</span></div></div>
+    <div class="card"><div class="stat"><span class="l">Dólar (SUNAT, 3-dic)</span><span class="v">3,477</span><span class="s">venta · compra 3,471</span></div></div>
+  </div>
 
   <div class="grid g2" style="margin-top:1rem">
     <div class="card">
-      <h3>Bitcoin — últimos 30 días (USD) <span class="badge live">CoinGecko</span></h3>
-      <canvas class="spark" id="btcChart" width="600" height="150"></canvas>
-      <div class="status" id="btcChartStatus"></div>
+      <h3>💳 Lo que cuesta endeudarse (TEA promedio de la banca)</h3>
+      <div class="chartbox"><canvas id="loanChart"></canvas></div>
+      <div class="status">Promedios de la banca múltiple según SBS (noviembre 2026), comparados con el retorno histórico aproximado del S&amp;P 500.</div>
     </div>
     <div class="card">
-      <h3>Ethereum — últimos 30 días (USD) <span class="badge live">CoinGecko</span></h3>
-      <canvas class="spark" id="ethChart" width="600" height="150"></canvas>
+      <h3>🐷 Lo que te paga un depósito a plazo (181–360 días, soles)</h3>
+      <div class="chartbox"><canvas id="depChart"></canvas></div>
+      <div class="status">TEA promedio por entidad al 20-nov-2026 (SBS). Con inflación de 6,3%, varios depósitos hoy pierden poder de compra.</div>
     </div>
   </div>
-</section>
 
-<!-- ============ NOTICIAS ============ -->
-<section class="tab" id="tab-noticias">
-  <h1>📰 Noticias del mercado <span class="badge live">Finnhub · carga en cada visita</span></h1>
-  <p class="lead">Titulares internacionales de mercados y negocios, actualizados cada vez que entras al portal. Abajo, las fuentes peruanas imprescindibles.</p>
-  <button class="btn sec" onclick="loadNews()" style="margin-top:.2rem">🔄 Actualizar titulares</button>
-  <div class="news" id="newsGrid"><div class="status">Cargando noticias…</div></div>
-  <div class="status" id="newsStatus"></div>
+  <div class="note bad"><b>🧠 Lectura del gurú:</b> si debes en tu tarjeta al ~74% TEA, pagar esa deuda es una “inversión” con retorno garantizado de 74%, imposible de igualar en bolsa. Primero la deuda, luego el fondo de emergencia (en un depósito de una entidad cubierta por el Fondo de Seguro de Depósitos), y recién después el S&amp;P 500. Ojo: con inflación de 6,3%, el dinero en una cuenta que paga 3% pierde valor real.</div>
 
-  <h2>🇵🇪 Fuentes peruanas de bolsa (consulta directa)</h2>
-  <div class="grid g3">
-    <div class="card"><h3>Oficiales</h3><ul class="links" style="padding-left:1.1rem;font-size:.92rem">
-      <li><a href="https://www.bvl.com.pe/noticias" target="_blank" rel="noopener">BVL — Noticias oficiales</a></li>
-      <li><a href="https://www.bvl.com.pe/mercado/movimientos-diarios" target="_blank" rel="noopener">BVL — Movimientos diarios</a></li>
-      <li><a href="https://www.smv.gob.pe/" target="_blank" rel="noopener">SMV — Hechos de importancia</a></li>
-      <li><a href="https://www.bcrp.gob.pe/estadisticas.html" target="_blank" rel="noopener">BCRP — Estadísticas</a></li>
-    </ul></div>
-    <div class="card"><h3>Prensa financiera</h3><ul class="links" style="padding-left:1.1rem;font-size:.92rem">
-      <li><a href="https://gestion.pe/economia/mercados/" target="_blank" rel="noopener">Gestión — Mercados</a></li>
-      <li><a href="https://www.bloomberglinea.com/mercados/" target="_blank" rel="noopener">Bloomberg Línea</a></li>
-      <li><a href="https://semanaeconomica.com/" target="_blank" rel="noopener">Semana Económica</a></li>
-      <li><a href="https://elcomercio.pe/economia/" target="_blank" rel="noopener">El Comercio — Economía</a></li>
-    </ul></div>
-    <div class="card"><h3>Índices y datos</h3><ul class="links" style="padding-left:1.1rem;font-size:.92rem">
-      <li><a href="https://es.investing.com/indices/us-spx-500" target="_blank" rel="noopener">S&amp;P 500 (Investing en español)</a></li>
-      <li><a href="https://es.investing.com/indices/lima-stock-exchange-general" target="_blank" rel="noopener">S&amp;P/BVL Perú General</a></li>
-      <li><a href="https://www.spglobal.com/spdji/en/indices/equity/sp-bvl-peru-general-index/" target="_blank" rel="noopener">S&amp;P DJI — índice BVL</a></li>
-    </ul></div>
-  </div>
-</section>
-
-<!-- ============ CONCEPTOS ============ -->
-<section class="tab" id="tab-conceptos">
-  <h1>¿Cómo funciona la bolsa de valores?</h1>
-  <p class="lead">La premisa básica, explicada desde cero, para que un principiante entienda antes de poner un sol o un dólar.</p>
-
-  <h2>La premisa fundamental</h2>
-  <p>Una <strong>bolsa de valores</strong> es un mercado organizado y regulado donde se compran y venden <strong>valores</strong>: principalmente acciones (pedazos de propiedad de una empresa) y bonos (préstamos a empresas o gobiernos). Las empresas emiten acciones para financiarse; los inversionistas las compran esperando que la empresa crezca (sube el precio) o reparta utilidades (<strong>dividendos</strong>). El precio se forma en tiempo real por oferta y demanda: si más gente quiere comprar que vender, sube; si no, baja.</p>
-
-  <div class="grid g3">
-    <div class="card"><h3>🏢 Emisores</h3><p style="font-size:.9rem">Empresas que "salen a bolsa" (IPO) para captar capital. En Perú: Credicorp, Buenaventura, Alicorp, Ferreycorp, etc.</p></div>
-    <div class="card"><h3>🧑‍💼 Intermediarios</h3><p style="font-size:.9rem">Nunca compras directo en la bolsa: lo haces a través de un corredor autorizado. En Perú se llaman <strong>SAB</strong> (Sociedad Agente de Bolsa); en EE.UU., <em>broker-dealer</em>.</p></div>
-    <div class="card"><h3>🛡️ Reguladores</h3><p style="font-size:.9rem">Entidades estatales que supervisan que todo sea legal y transparente. Perú: <strong>SMV</strong>. EE.UU.: <strong>SEC</strong> y <strong>FINRA</strong>.</p></div>
-  </div>
-
-  <h2>Los índices: el "termómetro" del mercado</h2>
-  <table class="tbl">
-    <tr><th>Índice</th><th>Qué mide</th><th>País</th></tr>
-    <tr><td><strong>S&amp;P 500</strong></td><td>Las ~500 empresas más grandes de EE.UU. Es el índice de referencia mundial.</td><td>🇺🇸</td></tr>
-    <tr><td><strong>Dow Jones</strong></td><td>30 empresas industriales históricas de EE.UU.</td><td>🇺🇸</td></tr>
-    <tr><td><strong>Nasdaq Composite</strong></td><td>Empresas tecnológicas principalmente (Apple, Microsoft, Nvidia…).</td><td>🇺🇸</td></tr>
-    <tr><td><strong>S&amp;P/BVL Perú General</strong></td><td>Las acciones más negociadas de la Bolsa de Valores de Lima.</td><td>🇵🇪</td></tr>
-    <tr><td><strong>MSCI World</strong></td><td>Empresas grandes de 23 países desarrollados.</td><td>🌍</td></tr>
-  </table>
-  <p>Cuando escuchas "el mercado subió hoy", casi siempre se refieren a uno de estos índices. Un principiante no necesita elegir acciones individuales: puede comprar un <strong>ETF</strong> (fondo cotizado) que replica todo el índice, diversificando automáticamente.</p>
-
-  <h2>Qué mueve los precios</h2>
-  <ul style="padding-left:1.3rem">
-    <li><strong>Resultados de las empresas:</strong> ventas, utilidades, proyecciones.</li>
-    <li><strong>Tasas de interés:</strong> cuando la FED o el BCRP suben tasas, la bolsa suele resentirse (los bonos se vuelven más atractivos).</li>
-    <li><strong>Inflación y datos económicos:</strong> empleo, PBI, consumo.</li>
-    <li><strong>Precios de materias primas:</strong> clave para la BVL, dominada por mineras (cobre, oro, plata).</li>
-    <li><strong>Noticias y geopolítica:</strong> elecciones, guerras, pandemias.</li>
-  </ul>
-
-  <h2>Conceptos que debes dominar antes de invertir</h2>
-  <details><summary>Acción vs. bono vs. ETF vs. fondo mutuo</summary>
-    <p><strong>Acción:</strong> propiedad parcial de una empresa; mayor riesgo y mayor retorno potencial. <strong>Bono:</strong> le prestas dinero a una empresa o gobierno a cambio de intereses fijos; menor riesgo. <strong>ETF:</strong> canasta de muchas acciones/bonos que cotiza en bolsa como si fuera una acción; ideal para diversificar barato. <strong>Fondo mutuo:</strong> similar, pero administrado por una gestora y sin cotizar en bolsa (ver la pestaña <strong>Fondos mutuos</strong>).</p>
-  </details>
-  <details><summary>Riesgo, diversificación y horizonte</summary>
-    <p>Regla de oro: <em>a mayor retorno esperado, mayor riesgo</em>. Nadie ofrece 20% mensual "garantizado" de forma legal — eso es estafa. La diversificación (no poner todo en una sola acción, sector o país) reduce el riesgo. El horizonte importa: la bolsa es volátil a corto plazo pero históricamente rentable a largo plazo (el S&amp;P 500 ha promediado ~10% anual en décadas, con años de −30% incluidos).</p>
-  </details>
-  <details><summary>Interés compuesto: la razón para empezar temprano</summary>
-    <p>Reinvertir las ganancias hace que el dinero crezca de forma exponencial, no lineal. Usa la pestaña <strong>Calculadora</strong> para verlo con tus propios montos.</p>
-  </details>
-  <details><summary>Órdenes: mercado vs. límite</summary>
-    <p><strong>Orden a mercado:</strong> compra/vende ya, al mejor precio disponible. <strong>Orden límite:</strong> fijas el precio máximo que pagas (o mínimo que aceptas). En mercados poco líquidos como la BVL, usa siempre órdenes límite.</p>
-  </details>
-  <details><summary>Señales de estafa (muy importante en Perú)</summary>
-    <p>Desconfía de: rentabilidad "garantizada" alta, presión para decidir rápido, esquemas donde ganas por referir gente, plataformas no registradas en la SMV, y "asesores" por WhatsApp/Telegram. Verifica SIEMPRE que la entidad aparezca en el registro público de la <a href="https://www.smv.gob.pe/" target="_blank" rel="noopener">SMV</a>.</p>
-  </details>
-</section>
-
-<!-- ============ PERÚ ============ -->
-<section class="tab" id="tab-peru">
-  <h1>Guía: invertir en la Bolsa de Valores de Lima (BVL) 🇵🇪</h1>
-  <p class="lead">Tu línea de tiempo como inversionista: cada paso con su enlace oficial, y las entidades autorizadas con las que sí puedes operar.</p>
-
-  <h2>🗺️ Línea de tiempo del inversionista</h2>
-  <div class="timeline">
-    <div class="tl" data-n="1"><h3>Prepara tu base financiera</h3>
-      <p>Antes de invertir: fondo de emergencia (3–6 meses de gastos) en un depósito seguro, y define un monto que no necesitarás en 3–5 años.</p>
-      <a class="go" href="https://www.sbs.gob.pe/usuarios/informacion-financiera" target="_blank" rel="noopener">🔗 SBS — información financiera para usuarios</a></div>
-    <div class="tl" data-n="2"><h3>Conoce al regulador y verifica entidades</h3>
-      <p>Toda entidad legítima aparece en el Registro Público del Mercado de Valores de la SMV, sección "Agentes de Intermediación". Si no está ahí, no le entregues dinero.</p>
-      <a class="go" href="https://www.smv.gob.pe/" target="_blank" rel="noopener">🔗 SMV — Registro Público del Mercado de Valores</a></div>
-    <div class="tl" data-n="3"><h3>Elige tu SAB (agente autorizado)</h3>
-      <p>Compara 2–3 SABs de la tabla de abajo: tarifario completo, monto mínimo, plataforma digital y atención. La SAB es tu puerta de entrada a la BVL.</p>
-      <a class="go" href="https://www.bvl.com.pe/mercado/participantes" target="_blank" rel="noopener">🔗 BVL — Participantes autorizados</a></div>
-    <div class="tl" data-n="4"><h3>Abre tu cuenta (100% online en varias SABs)</h3>
-      <p>Llenarás: ficha de cliente, cuestionario de perfil de riesgo, declaración jurada de origen de fondos y datos de tu cuenta bancaria. Solo necesitas tu DNI.</p>
-      <a class="go" href="#checklist" onclick="goTab('checklist');return false">📋 Usa Mi checklist para no olvidar nada</a></div>
-    <div class="tl" data-n="5"><h3>Se crea tu cuenta en Cavali (código RUT)</h3>
-      <p>La SAB lo gestiona automáticamente. Cavali registra los valores a TU nombre: aunque la SAB quiebre, tus acciones siguen siendo tuyas.</p>
-      <a class="go" href="https://www.cavali.com.pe/" target="_blank" rel="noopener">🔗 Cavali — registro central de valores</a></div>
-    <div class="tl" data-n="6"><h3>Fondea y da tu primera orden</h3>
-      <p>Transfiere desde tu cuenta bancaria (a tu nombre). Da tu primera orden <strong>límite</strong> por la plataforma de la SAB. La operación liquida en T+2 (dos días hábiles).</p>
-      <a class="go" href="https://www.bvl.com.pe/" target="_blank" rel="noopener">🔗 BVL — cotizaciones del día</a></div>
-    <div class="tl" data-n="7"><h3>Haz seguimiento y declara</h3>
-      <p>Revisa tu estado de cuenta mensual (SAB y Cavali). La ganancia de capital en bolsa local tributa con tasa reducida (~5%) en tu declaración anual.</p>
-      <a class="go" href="https://www.sunat.gob.pe/" target="_blank" rel="noopener">🔗 SUNAT — renta anual</a></div>
-  </div>
-
-  <h2>El ecosistema regulado peruano</h2>
-  <table class="tbl">
-    <tr><th>Entidad</th><th>Rol</th><th>Enlace oficial</th></tr>
-    <tr><td><strong>SMV</strong> — Superintendencia del Mercado de Valores</td><td>Regulador estatal. Autoriza y supervisa a todos los intermediarios.</td><td><a href="https://www.smv.gob.pe/" target="_blank" rel="noopener">smv.gob.pe</a></td></tr>
-    <tr><td><strong>BVL</strong> — Bolsa de Valores de Lima (Grupo BVL / nuam)</td><td>El mercado donde se negocian las acciones.</td><td><a href="https://www.bvl.com.pe/" target="_blank" rel="noopener">bvl.com.pe</a></td></tr>
-    <tr><td><strong>Cavali</strong></td><td>Registro central: anota cada valor a tu nombre (cuenta RUT).</td><td><a href="https://www.cavali.com.pe/" target="_blank" rel="noopener">cavali.com.pe</a></td></tr>
-    <tr><td><strong>SAB</strong> — Sociedades Agentes de Bolsa</td><td>Corredores autorizados: tu puerta de entrada.</td><td><a href="https://www.bvl.com.pe/mercado/participantes" target="_blank" rel="noopener">Lista BVL</a></td></tr>
-    <tr><td><strong>BCRP / SBS</strong></td><td>Banco central y superintendencia de banca.</td><td><a href="https://www.bcrp.gob.pe/" target="_blank" rel="noopener">bcrp.gob.pe</a> · <a href="https://www.sbs.gob.pe/" target="_blank" rel="noopener">sbs.gob.pe</a></td></tr>
-  </table>
-
-  <h2>Agentes autorizados (SABs) más conocidos</h2>
-  <table class="tbl">
-    <tr><th>SAB</th><th>Perfil</th><th>Web</th></tr>
-    <tr><td>Credicorp Capital Bolsa</td><td>La más grande, del grupo Credicorp (BCP).</td><td><a href="https://www.credicorpcapital.com/" target="_blank" rel="noopener">credicorpcapital.com</a></td></tr>
-    <tr><td>Renta4 SAB</td><td>De las más amigables para principiantes; plataforma digital y mínimos bajos.</td><td><a href="https://www.renta4.pe/" target="_blank" rel="noopener">renta4.pe</a></td></tr>
-    <tr><td>Inteligo SAB</td><td>Grupo Intercorp (Interbank). Perfil patrimonial.</td><td><a href="https://www.inteligosab.com/" target="_blank" rel="noopener">inteligosab.com</a></td></tr>
-    <tr><td>Kallpa Securities SAB</td><td>Independiente, fuerte en research minero.</td><td><a href="https://www.kallpasab.com/" target="_blank" rel="noopener">kallpasab.com</a></td></tr>
-    <tr><td>Seminario SAB</td><td>Casa de bolsa tradicional.</td><td><a href="https://www.seminariosab.com.pe/" target="_blank" rel="noopener">seminariosab.com.pe</a></td></tr>
-    <tr><td>LarrainVial SAB</td><td>Grupo chileno con presencia regional.</td><td><a href="https://www.larrainvial.com/" target="_blank" rel="noopener">larrainvial.com</a></td></tr>
-  </table>
-  <div class="note warn">Comisiones típicas por operación: SAB ~0.3%–1% (mínimos de US$10–30) + tarifas BVL, Cavali y contribución SMV. En montos pequeños las comisiones mínimas pesan mucho: pide siempre el <strong>tarifario completo</strong>.</div>
-
-  <h2>Documentos que te pedirán (formatos típicos)</h2>
-  <ul style="padding-left:1.3rem">
-    <li><strong>Ficha de registro de cliente</strong> (datos personales, laborales y financieros).</li>
-    <li><strong>Copia de DNI</strong> vigente (o CE/pasaporte para extranjeros).</li>
-    <li><strong>Cuestionario de perfil de riesgo</strong> (obligatorio por norma SMV).</li>
-    <li><strong>Declaración jurada de origen de fondos</strong> (normativa UIF de prevención de lavado de activos).</li>
-    <li><strong>Datos de cuenta bancaria</strong> a tu nombre para abonos y retiros.</li>
-    <li><strong>Condición FATCA/CRS</strong> (si tienes obligaciones tributarias en el extranjero).</li>
-    <li><strong>Contrato de intermediación firmado</strong> (físico o digital).</li>
-  </ul>
-
-  <h2>Contexto reciente de la BVL (2024–2026)</h2>
-  <ul style="padding-left:1.3rem">
-    <li><strong>2024:</strong> año fuerte para la BVL, impulsada por cobre y oro; el S&amp;P/BVL Perú General estuvo entre los más rentables de la región.</li>
-    <li><strong>2025:</strong> oro en máximos históricos; la BVL opera integrada con Chile y Colombia bajo el holding <em>nuam exchange</em>.</li>
-    <li><strong>2026:</strong> año electoral en Perú — históricamente trae volatilidad al mercado local y al tipo de cambio. Motivo adicional para diversificar.</li>
-  </ul>
-  <div class="note">Verifica cifras actuales en la <a href="https://www.bvl.com.pe/" target="_blank" rel="noopener">BVL</a> y el <a href="https://www.bcrp.gob.pe/" target="_blank" rel="noopener">BCRP</a> — este resumen es orientativo.</div>
-</section>
-
-<!-- ============ FONDOS MUTUOS ============ -->
-<section class="tab" id="tab-fondos">
-  <h1>Fondos mutuos en el Perú 💼</h1>
-  <p class="lead">La puerta de entrada más usada por los peruanos: inviertes desde montos pequeños y un equipo profesional administra el portafolio. Regulados y supervisados por la SMV.</p>
-
-  <h2>¿Cómo funcionan?</h2>
-  <div class="grid g3">
-    <div class="card"><h3>1. Aportas</h3><p style="font-size:.9rem">Compras "cuotas" del fondo desde montos bajos (varias SAF aceptan desde S/ 100–500 o menos vía app).</p></div>
-    <div class="card"><h3>2. La SAF invierte</h3><p style="font-size:.9rem">Una <strong>Sociedad Administradora de Fondos (SAF)</strong> invierte el dinero de todos los partícipes según la política del fondo (deuda, mixto, acciones…).</p></div>
-    <div class="card"><h3>3. Rescatas</h3><p style="font-size:.9rem">El valor cuota sube o baja a diario. Puedes rescatar (retirar) normalmente en 1–5 días hábiles según el fondo.</p></div>
-  </div>
-
-  <h2>Ranking: las gestoras (SAF) con más dinero administrado</h2>
-  <p class="lead">El mercado peruano de fondos mutuos lo dominan las SAF de los grandes bancos. Orden aproximado por patrimonio administrado y número de partícipes (verifica cifras vigentes en la SMV):</p>
-  <table class="tbl">
-    <tr><th>#</th><th>Gestora (SAF)</th><th>Grupo</th><th>Perfil</th><th>Web</th></tr>
-    <tr><td>1</td><td>Credicorp Capital Fondos</td><td>BCP / Credicorp</td><td>Líder histórico del mercado; mayor variedad de fondos y canal digital (incl. app del BCP).</td><td><a href="https://www.credicorpcapitalfondos.com/" target="_blank" rel="noopener">ver</a></td></tr>
-    <tr><td>2</td><td>BBVA Asset Management Perú</td><td>BBVA</td><td>Fuerte en fondos de deuda soles/dólares; contratación desde la banca móvil BBVA.</td><td><a href="https://www.bbvaassetmanagement.com/pe/" target="_blank" rel="noopener">ver</a></td></tr>
-    <tr><td>3</td><td>Interfondos</td><td>Interbank / Intercorp</td><td>Enfoque digital y montos de entrada bajos.</td><td><a href="https://www.interfondos.com.pe/" target="_blank" rel="noopener">ver</a></td></tr>
-    <tr><td>4</td><td>Scotia Fondos</td><td>Scotiabank</td><td>Gama completa de fondos de deuda y mixtos.</td><td><a href="https://www.scotiabank.com.pe/" target="_blank" rel="noopener">ver</a></td></tr>
-    <tr><td>5</td><td>Fondos SURA</td><td>Grupo SURA</td><td>Gestora regional independiente de bancos; fondos de acciones y multiactivos.</td><td><a href="https://www.fondossura.com.pe/" target="_blank" rel="noopener">ver</a></td></tr>
-    <tr><td>6</td><td>Otras SAF autorizadas</td><td>—</td><td>Faro Capital, Blanco SAF, Prudential SAF, etc. — nichos y fondos alternativos.</td><td><a href="https://www.smv.gob.pe/" target="_blank" rel="noopener">registro SMV</a></td></tr>
-  </table>
-  <div class="note"><strong>Dónde ver el ranking oficial y actualizado:</strong> la SMV publica estadísticas mensuales de patrimonio, partícipes y rentabilidad por fondo en su portal (sección Fondos Mutuos → Estadísticas). Es la única fuente oficial: <a href="https://www.smv.gob.pe/" target="_blank" rel="noopener">smv.gob.pe</a>.</div>
-
-  <h2>Tipos de fondos (de menor a mayor riesgo)</h2>
-  <table class="tbl">
-    <tr><th>Tipo</th><th>En qué invierte</th><th>Riesgo</th><th>Horizonte sugerido</th></tr>
-    <tr><td>Fondo de muy corto plazo / liquidez</td><td>Depósitos y papeles de deuda &lt; 1 año</td><td class="up">Bajo</td><td>Semanas a meses</td></tr>
-    <tr><td>Deuda soles / dólares</td><td>Bonos de gobierno y empresas</td><td class="up">Bajo–medio</td><td>1–3 años</td></tr>
-    <tr><td>Mixto (balanceado)</td><td>Bonos + acciones en proporción fija</td><td style="color:var(--warn)">Medio</td><td>3–5 años</td></tr>
-    <tr><td>Acciones (renta variable)</td><td>Acciones Perú, EE.UU. o globales</td><td class="down">Alto</td><td>5+ años</td></tr>
-    <tr><td>Internacionales / temáticos</td><td>Mercados o sectores específicos</td><td class="down">Alto</td><td>5+ años</td></tr>
-  </table>
-
-  <h2>Fondo mutuo vs. comprar acciones directo</h2>
-  <table class="tbl">
-    <tr><th></th><th>Fondo mutuo (SAF)</th><th>Acciones vía SAB</th></tr>
-    <tr><td>Monto de entrada</td><td class="up">Bajo (desde ~S/ 100)</td><td>Medio (comisiones mínimas pesan)</td></tr>
-    <tr><td>Quién decide</td><td>Gestor profesional</td><td class="up">Tú</td></tr>
-    <tr><td>Diversificación</td><td class="up">Automática</td><td>Debes construirla</td></tr>
-    <tr><td>Costos</td><td>Comisión de administración anual (1–3%)</td><td>Comisión por operación</td></tr>
-    <tr><td>Ideal para</td><td>Empezar sin experiencia</td><td>Quien quiere control y aprender</td></tr>
-  </table>
-  <div class="note warn">Mira siempre la <strong>comisión de administración anual (TER)</strong>: un 3% anual se come una parte enorme del rendimiento a largo plazo. Compárala entre fondos equivalentes antes de suscribir.</div>
-</section>
-
-<!-- ============ USA / MERCADO GLOBAL ============ -->
-<section class="tab" id="tab-usa">
-  <h1>Invertir en EE.UU. y el Mercado Global de la BVL 🇺🇸</h1>
-  <p class="lead">El mercado más grande del mundo, accesible desde Perú por dos rutas reguladas — incluida una sin salir de la BVL.</p>
-
-  <h2>Quién regula y qué te protege</h2>
-  <table class="tbl">
-    <tr><th>Entidad</th><th>Rol</th><th>Verificación</th></tr>
-    <tr><td><strong>SEC</strong></td><td>Regulador estatal del mercado de valores de EE.UU.</td><td><a href="https://www.sec.gov/" target="_blank" rel="noopener">sec.gov</a></td></tr>
-    <tr><td><strong>FINRA</strong></td><td>Autorregulador de brokers; su buscador <strong>BrokerCheck</strong> confirma si un broker es legítimo.</td><td><a href="https://brokercheck.finra.org/" target="_blank" rel="noopener">brokercheck.finra.org</a></td></tr>
-    <tr><td><strong>SIPC</strong></td><td>Protege tus valores hasta US$500,000 si el broker quiebra (no cubre pérdidas de mercado).</td><td><a href="https://www.sipc.org/" target="_blank" rel="noopener">sipc.org</a></td></tr>
-  </table>
-
-  <h2>Ruta A — El Mercado Global de la propia BVL (la más fácil)</h2>
-  <p>La BVL lista localmente acciones extranjeras: las compras con tu misma SAB peruana, en tu misma cuenta Cavali, en dólares, sin abrir nada en el extranjero. El listado ha crecido e incluye tecnológicas como <strong>Tesla, Apple, Nvidia, Microsoft, Amazon, Alphabet (Google) y Meta</strong>, empresas de consumo como <strong>Coca-Cola o McDonald's</strong>, y ETFs que replican el <strong>S&amp;P 500</strong>. En el Dashboard tienes sus cotizaciones en vivo por sector.</p>
-  <div class="note">Listado oficial y actualizado de valores del Mercado Global: <a href="https://www.bvl.com.pe/emisores/valores-extranjeros" target="_blank" rel="noopener">bvl.com.pe — valores extranjeros</a>. Ventaja: simplicidad y tributación local; desventaja: menos variedad y liquidez que comprar directo en EE.UU.</div>
-
-  <h2>Ruta B — Broker internacional que acepta peruanos</h2>
-  <table class="tbl">
-    <tr><th>Broker</th><th>Perfil</th><th>Notas</th></tr>
-    <tr><td>Interactive Brokers</td><td>El estándar para inversionistas internacionales; comisiones muy bajas.</td><td>Sin mínimo de apertura; app "IBKR GlobalTrader" simplificada.</td></tr>
-    <tr><td>Charles Schwab International</td><td>Broker gigante y tradicional de EE.UU.</td><td>Suele pedir mínimo alto (~US$25,000) para cuentas internacionales.</td></tr>
-    <tr><td>Otros (eToro, Tastytrade…)</td><td>Varían en regulación según la entidad legal que te atienda.</td><td>Verifica en BrokerCheck la entidad exacta.</td></tr>
-  </table>
-  <p>Requisitos típicos: pasaporte o DNI, comprobante de domicilio y el formulario fiscal <strong>W-8BEN</strong> (como extranjero pagas 30% de retención solo sobre dividendos; las ganancias las declaras en Perú).</p>
-
-  <h2>Estrategia típica para principiantes (educativo, no recomendación)</h2>
-  <ul style="padding-left:1.3rem">
-    <li>La estrategia más documentada para no expertos: aportes <strong>periódicos</strong> (dollar-cost averaging) a <strong>ETFs de índices amplios</strong> (S&amp;P 500 o mercado mundial), mantenidos a largo plazo.</li>
-    <li>Evitar al inicio: apalancamiento, opciones, criptomonedas como inversión principal y acciones "de moda".</li>
-    <li>Antes de elegir un producto, decide con información oficial o consulta a un asesor registrado ante la SMV.</li>
-  </ul>
-</section>
-
-<!-- ============ CHECKLIST ============ -->
-<section class="tab" id="tab-checklist">
-  <h1>Mi checklist de auto-inscripción ✅</h1>
-  <p class="lead">Marca cada paso a medida que avanzas. Tu progreso se guarda en este navegador (localStorage) — nadie más lo ve. No es una inscripción real: es tu guía personal para completar el proceso con la entidad regulada que elijas.</p>
-
-  <div class="progress"><i id="pbar"></i></div>
-  <p class="status" id="ptext"></p>
-
-  <div class="card checklist" id="checklist">
-    <h3>Fase 1 — Preparación</h3>
-    <label><input type="checkbox" data-k="c1"><span>Tengo un fondo de emergencia (3–6 meses de gastos) fuera de la bolsa.</span></label>
-    <label><input type="checkbox" data-k="c2"><span>Definí el monto a invertir y que no lo necesitaré por 3+ años.</span></label>
-    <label><input type="checkbox" data-k="c3"><span>Leí la sección "Cómo funciona" y entiendo riesgo/diversificación.</span></label>
-    <label><input type="checkbox" data-k="c4"><span>Sé si mi perfil es conservador, moderado o agresivo.</span></label>
-    <h3>Fase 2 — Verificación de la entidad</h3>
-    <label><input type="checkbox" data-k="c5"><span>Elegí 2–3 SABs (o SAF si empiezo por fondos mutuos) y las verifiqué en el Registro de la SMV.</span></label>
-    <label><input type="checkbox" data-k="c6"><span>Comparé tarifarios completos (comisión, mínimos, custodia, BVL/Cavali/SMV).</span></label>
-    <label><input type="checkbox" data-k="c7"><span>Confirmé que la plataforma/app pertenece a la entidad regulada.</span></label>
-    <h3>Fase 3 — Documentos</h3>
-    <label><input type="checkbox" data-k="c8"><span>DNI vigente escaneado (ambas caras).</span></label>
-    <label><input type="checkbox" data-k="c9"><span>Datos laborales y de ingresos listos para la ficha de cliente.</span></label>
-    <label><input type="checkbox" data-k="c10"><span>Cuenta bancaria a mi nombre para vincular (número y CCI).</span></label>
-    <label><input type="checkbox" data-k="c11"><span>Sé qué declarar en la declaración jurada de origen de fondos.</span></label>
-    <label><input type="checkbox" data-k="c12"><span>Sé si me aplica FATCA/CRS (obligaciones fiscales en el extranjero).</span></label>
-    <h3>Fase 4 — Apertura y primera operación</h3>
-    <label><input type="checkbox" data-k="c13"><span>Cuenta abierta en la SAB y código RUT de Cavali confirmado.</span></label>
-    <label><input type="checkbox" data-k="c14"><span>Fondos transferidos y confirmados en la cuenta.</span></label>
-    <label><input type="checkbox" data-k="c15"><span>Primera orden (límite) ejecutada y comprobante guardado.</span></label>
-    <label><input type="checkbox" data-k="c16"><span>Sé cómo ver mi estado de cuenta de Cavali y el de la SAB.</span></label>
-    <label><input type="checkbox" data-k="c17"><span>Anoté mis operaciones para la declaración anual de renta.</span></label>
-  </div>
-  <button class="btn sec" onclick="resetChecklist()">Reiniciar checklist</button>
-</section>
-
-<!-- ============ CALCULADORA ============ -->
-<section class="tab" id="tab-calc">
-  <h1>Calculadora de interés compuesto 🧮</h1>
-  <p class="lead">Simula cuánto crecería tu dinero con aportes periódicos y una rentabilidad anual estimada. Es una proyección matemática, no una promesa: la bolsa tiene años buenos y malos.</p>
-
+  <h2>📜 Normativa reciente de la SBS (2026–2027)</h2>
   <div class="grid g2">
     <div class="card">
-      <fieldset>
-        <legend>Parámetros</legend>
-        <label class="f">Moneda</label>
-        <select id="calcCur"><option value="S/">Soles (S/)</option><option value="US$">Dólares (US$)</option></select>
-        <label class="f">Monto inicial</label>
-        <input type="number" id="calcP" value="1000" min="0">
-        <label class="f">Aporte mensual</label>
-        <input type="number" id="calcA" value="200" min="0">
-        <label class="f">Rentabilidad anual estimada (%) — referencia: depósito a plazo ~5%, bolsa mundial histórico ~7–10%</label>
-        <input type="number" id="calcR" value="8" step="0.1">
-        <label class="f">Años</label>
-        <input type="number" id="calcY" value="10" min="1" max="50">
-        <label class="f">Inflación anual estimada (%) para valor real (opcional)</label>
-        <input type="number" id="calcI" value="3" step="0.1">
-        <button class="btn" onclick="runCalc()">Calcular</button>
-      </fieldset>
+      <div class="timeline">
+        <div><b>Abr-2026</b> Resolución SBS N.° 01029-2026: nuevas infracciones <b>muy graves</b> en ciberseguridad, seguridad de la información y conducta de mercado.</div>
+        <div><b>30-nov-2026</b> Cambios al Reglamento de Seguridad de la Información y Ciberseguridad (reportado como Res. SBS N.° 2840-2026): la notificación de una operación <b>ya no cuenta como factor de autenticación</b>; se refuerza la prevención del fraude.</div>
+        <div><b>1-dic-2026</b> Modificación del Reglamento de Infracciones y Sanciones (reportado como Res. SBS N.° 02852-2026): <b>no reportar a tiempo un ciberataque</b> con impacto significativo en clientes pasa a ser infracción grave.</div>
+        <div><b>2027</b> Bancos, cajas y financieras deberán demostrar cada año que tienen <b>capital suficiente para resistir 3 años de crisis</b> (pruebas de estrés / autoevaluación de capital).</div>
+        <div><b>1-jul-2027</b> Los <b>grupos financieros</b> deberán aplicar estándares comunes de gobierno corporativo y gestión integral de riesgos.</div>
+      </div>
+      <div class="status">Los medios citan números de resolución distintos (2840 vs 02852) para las normas de noviembre; verifícalos en El Peruano o en sbs.gob.pe.</div>
     </div>
     <div class="card">
-      <h3>Resultado</h3>
-      <p>Total aportado: <span class="big" id="rAport">—</span></p>
-      <p>Valor final proyectado: <span class="big up" id="rFinal">—</span></p>
-      <p>Intereses ganados: <span class="big" id="rInt">—</span></p>
-      <p style="color:var(--muted);font-size:.9rem">Valor final en dinero de hoy (descontando inflación): <strong id="rReal">—</strong></p>
-      <canvas class="spark" id="calcChart" width="600" height="180"></canvas>
+      <h3>¿Qué significa para ti como cliente?</h3>
+      <ul class="clean" style="font-size:.9rem">
+        <li>🔐 Los bancos deben usar autenticación reforzada real: espera más validaciones (biometría, token) en operaciones de riesgo.</li>
+        <li>📣 Si tu banco sufre un ciberataque que te afecte, está obligado a reportarlo; ocultarlo se sanciona.</li>
+        <li>🏛️ Bancos con más colchón de capital = sistema más resistente ante una crisis.</li>
+        <li>💸 Con el BCRP subiendo tasas, los <b>créditos nuevos tenderán a encarecerse</b> y los depósitos podrían pagar algo más: buen momento para revisar tu deuda a tasa variable.</li>
+        <li>🛡️ Tus depósitos están protegidos por el <a href="https://www.fsd.org.pe/" target="_blank" rel="noopener">Fondo de Seguro de Depósitos</a> hasta un tope que se actualiza cada trimestre.</li>
+      </ul>
+      <a class="btn ghost" style="display:inline-block;margin-top:.6rem" href="https://www.sbs.gob.pe/app/pp/EstadisticasSAEEPortal/Paginas/TIActivaTipoCreditoEmpresa.aspx?tip=B" target="_blank" rel="noopener">Ver tasas oficiales SBS →</a>
     </div>
-  </div>
-
-  <div class="card" style="margin-top:1rem">
-    <h3>Detalle año a año</h3>
-    <div style="overflow-x:auto"><table class="tbl" id="calcTable"></table></div>
   </div>
 </section>
 
-<div class="disclaimer">
-  ⚠️ <strong>Aviso importante:</strong> Este sitio es exclusivamente <strong>educativo e informativo</strong>. No constituye asesoría financiera ni recomendación de inversión, y su autor no es un asesor registrado. Los datos de mercado provienen de APIs públicas de terceros y pueden tener retrasos o errores. Toda inversión implica riesgo de pérdida, incluida la pérdida total del capital. Antes de invertir, verifica cualquier entidad en los registros oficiales de la <a href="https://www.smv.gob.pe/" target="_blank" rel="noopener">SMV</a> (Perú) o la <a href="https://brokercheck.finra.org/" target="_blank" rel="noopener">FINRA</a> (EE.UU.) y considera consultar a un asesor autorizado.
-</div>
+<!-- ======================= RIESGOS ======================= -->
+<section class="tab" id="tab-riesgos">
+  <h1>Radar de riesgos latentes</h1>
+  <p class="lead">Lo que puede afectar tu inversión en el S&amp;P 500 y tu dinero en la banca peruana. El gurú no predice el futuro: te ayuda a prepararte.</p>
+
+  <div class="grid g3">
+    <div class="card risk high"><h3>🔥 Inflación y alza de tasas en EE.UU.</h3><div class="lvl down"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div>
+      <p style="font-size:.88rem">La Fed volvió a subir tasas en 2026 (rango 3,75–4,00%) con la inflación PCE subyacente en 3,3%. Más alzas presionan las valoraciones de las acciones; el S&amp;P 500 tuvo su peor noviembre desde 2008.</p><p class="muted" style="font-size:.82rem"><b>Qué hacer:</b> mantén el DCA; no apalancarte.</p></div>
+    <div class="card risk high"><h3>🇵🇪 Inflación en Perú fuera de meta</h3><div class="lvl down"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div>
+      <p style="font-size:.88rem">6,27% en noviembre, noveno mes sobre el rango meta. El BCRP subió a 4,50% y podría seguir. El crédito se encarece y el ahorro en soles a tasa baja pierde valor.</p><p class="muted" style="font-size:.82rem"><b>Qué hacer:</b> evita deuda nueva a tasa variable; revisa tasas de depósitos.</p></div>
+    <div class="card risk med"><h3>🧲 Concentración en tecnológicas / IA</h3><div class="lvl warn"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></div>
+      <p style="font-size:.88rem">Pocas megaempresas ligadas a la IA pesan alrededor de un tercio del índice. Si la expectativa de la IA se corrige, el S&amp;P 500 cae con ellas.</p><p class="muted" style="font-size:.82rem"><b>Qué hacer:</b> complementa con un ETF global o de igual ponderación si te preocupa.</p></div>
+    <div class="card risk med"><h3>🌊 El Niño y crecimiento local</h3><div class="lvl warn"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></div>
+      <p style="font-size:.88rem">BBVA Research bajó su proyección de crecimiento de Perú 2026 de 3,1% a 2,9% por el riesgo de El Niño, que también presiona los precios de alimentos.</p><p class="muted" style="font-size:.82rem"><b>Qué hacer:</b> fondo de emergencia robusto.</p></div>
+    <div class="card risk med"><h3>💱 Tipo de cambio y ruido político</h3><div class="lvl warn"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></div>
+      <p style="font-size:.88rem">El dólar ronda S/ 3,47–3,51 tras el periodo electoral. Si el sol se deprecia, tus ETFs en dólares ganan en soles; si se aprecia, pierdes algo al convertir.</p><p class="muted" style="font-size:.82rem"><b>Qué hacer:</b> convierte en partes, no todo de golpe.</p></div>
+    <div class="card risk high"><h3>🎣 Ciberfraude bancario</h3><div class="lvl down"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div>
+      <p style="font-size:.88rem">La SBS endureció sanciones porque el fraude digital crece: phishing, SIM swapping, falsos asesores de inversión.</p><p class="muted" style="font-size:.82rem"><b>Qué hacer:</b> 2FA con app o llave física, nunca códigos por teléfono, verifica en SMV/FINRA.</p></div>
+  </div>
+
+  <h2>⚛️ Riesgo adicional: la amenaza cuántica y la recomendación de EE.UU. sobre criptografía</h2>
+  <div class="grid g3">
+    <div class="card span2 risk high">
+      <h3>¿De qué se trata? <span class="badge down">riesgo emergente</span></h3>
+      <p>Casi toda la seguridad de la banca digital (la app de tu banco, las transferencias, la firma de transacciones, tu broker) se basa en criptografía de clave pública como <b>RSA</b> y <b>curvas elípticas (ECC)</b>. Un computador cuántico suficientemente potente podría romperlas. Aún no existe, pero el riesgo es actual por la estrategia <b>“cosechar ahora, descifrar después”</b>: un atacante puede robar hoy datos cifrados y leerlos cuando tenga esa capacidad.</p>
+      <p>Por eso el Gobierno de Estados Unidos recomienda —y para sus agencias exige— que las organizaciones públicas y privadas, incluidas las entidades financieras, <b>migren a la criptografía post-cuántica (PQC)</b> estandarizada por el NIST.</p>
+      <details open><summary>📅 Cronología de la recomendación estadounidense</summary>
+        <div class="timeline">
+          <div><b>May-2022</b> Memorando de Seguridad Nacional NSM-10: ordena preparar la migración de los sistemas federales a criptografía resistente a computación cuántica.</div>
+          <div><b>Sep-2022</b> La NSA publica CNSA 2.0 con plazos para sistemas de seguridad nacional (algoritmos post-cuánticos preferidos desde 2025, exclusivos hacia 2030–2033).</div>
+          <div><b>Nov-2022</b> Memorando OMB M-23-02: las agencias deben inventariar sus sistemas criptográficos vulnerables.</div>
+          <div><b>Ago-2024</b> El NIST publica los primeros estándares PQC: <b>FIPS 203</b> (ML-KEM, intercambio de claves), <b>FIPS 204</b> (ML-DSA, firmas) y <b>FIPS 205</b> (SLH-DSA, firmas).</div>
+          <div><b>Nov-2024</b> Borrador NIST IR 8547: RSA y ECC quedarían <b>obsoletos tras 2030</b> y <b>prohibidos desde 2035</b>.</div>
+          <div><b>Jun-2026</b> Orden ejecutiva sobre criptografía post-cuántica (los medios la citan como EO 14409 o 14412; verifica en federalregister.gov): fija para los activos federales de alto valor el <b>31-dic-2030</b> (intercambio de claves) y el <b>31-dic-2031</b> (firmas digitales), y pide a NIST y CISA elementos mínimos de un inventario criptográfico (CBOM). Encarga a agencias sectoriales, como el Tesoro, apoyar los planes de migración de la infraestructura crítica.</div>
+          <div><b>Ago-2026</b> Según reportes del sector, el Departamento del Tesoro lanza un grupo público-privado de preparación cuántica (Quantum-Readiness Task Force) para el sector financiero.</div>
+          <div><b>3-dic-2026</b> Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI y Oracle respaldan públicamente las recomendaciones del Gobierno de EE.UU. para adoptar de forma acelerada los estándares post-cuánticos del NIST.</div>
+        </div>
+      </details>
+      <details><summary>🏦 ¿Qué implica para bancos y entidades financieras?</summary>
+        <ul class="dots" style="font-size:.9rem">
+          <li><b>Inventario criptográfico:</b> saber dónde usan RSA/ECC (canales digitales, tarjetas, SWIFT, VPN, certificados, HSM).</li>
+          <li><b>Priorizar datos de larga vida</b> (datos personales, crédito, contratos), que son los más expuestos a “cosechar ahora, descifrar después”.</li>
+          <li><b>Criptoagilidad:</b> sistemas capaces de cambiar de algoritmo sin rehacerlo todo; esquemas híbridos (clásico + ML-KEM) durante la transición.</li>
+          <li><b>Proveedores:</b> exigir hojas de ruta PQC a fabricantes de software, nubes y redes de pago.</li>
+          <li><b>Supervisión:</b> el G7 (Grupo de Expertos en Ciberseguridad) ya pidió al sector financiero planificar la transición. Según el CSIS, los supervisores bancarios de EE.UU. aún no miden formalmente la preparación cuántica, así que el mandato bancario directo todavía está en construcción.</li>
+        </ul>
+      </details>
+      <details><summary>🇵🇪 ¿Y en el Perú?</summary>
+        <p style="font-size:.9rem">Las normas de ciberseguridad de la SBS de 2026 refuerzan la autenticación, el reporte de incidentes y las sanciones, pero <b>no encontramos aún una exigencia específica de migración post-cuántica</b>. Los bancos peruanos dependen de proveedores globales (Visa, Mastercard, SWIFT, nubes), que sí se están adaptando a los estándares del NIST. Es un riesgo latente de mediano plazo que conviene seguir de cerca.</p>
+      </details>
+    </div>
+    <div class="card">
+      <h3>🛡️ Qué puedes hacer tú</h3>
+      <ul class="clean" style="font-size:.88rem">
+        <li>Mantén apps, navegador y sistema operativo <b>actualizados</b>: las actualizaciones traen los nuevos algoritmos (Chrome, Safari y Cloudflare ya usan intercambio híbrido con ML-KEM).</li>
+        <li>Usa <b>llaves de acceso (passkeys)</b> o 2FA por app.</li>
+        <li>Pregunta a tu banco y a tu broker por su plan de criptografía post-cuántica.</li>
+        <li>No guardes en la nube documentos sensibles sin cifrar.</li>
+        <li>Este riesgo <b>no es motivo para vender</b> tus inversiones: es un tema de ciberseguridad institucional de horizonte 2030–2035.</li>
+      </ul>
+      <h3 style="margin-top:1rem">🔗 Fuentes clave</h3>
+      <div class="srcgrid">
+        <a href="https://csrc.nist.gov/projects/post-quantum-cryptography" target="_blank" rel="noopener">NIST — Post-Quantum Cryptography<span>csrc.nist.gov</span></a>
+        <a href="https://csrc.nist.gov/pubs/ir/8547/ipd" target="_blank" rel="noopener">NIST IR 8547 — transición<span>csrc.nist.gov</span></a>
+        <a href="https://www.cisa.gov/quantum" target="_blank" rel="noopener">CISA — Quantum Readiness<span>cisa.gov</span></a>
+        <a href="https://www.federalregister.gov/presidential-documents/executive-orders" target="_blank" rel="noopener">Órdenes ejecutivas<span>federalregister.gov</span></a>
+        <a href="https://www.whitehouse.gov/wp-content/uploads/2022/11/M-23-02-M-Memo-on-Migrating-to-Post-Quantum-Cryptography.pdf" target="_blank" rel="noopener">OMB M-23-02 (PDF)<span>whitehouse.gov</span></a>
+        <a href="https://www.csis.org/analysis/us-banking-system-ready-post-quantum-future" target="_blank" rel="noopener">CSIS — ¿Está lista la banca de EE.UU.?<span>csis.org</span></a>
+        <a href="https://www.infobae.com/estados-unidos/2026/12/03/las-ocho-tecnologicas-de-estados-unidos-respaldan-la-adopcion-acelerada-de-estandares-poscuanticos-del-nist/" target="_blank" rel="noopener">Infobae — tecnológicas respaldan PQC (3-dic-2026)<span>infobae.com</span></a>
+        <a href="https://blog.cloudflare.com/post-quantum-eo-2026" target="_blank" rel="noopener">Cloudflare — análisis de la orden ejecutiva 2026<span>blog.cloudflare.com</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= FUENTES ======================= -->
+<section class="tab" id="tab-fuentes">
+  <h1>Fuentes</h1>
+  <p class="lead">Datos usados en este sitio y lugares oficiales para verificarlos. Si una cifra aquí difiere de la fuente oficial, manda la fuente oficial.</p>
+  <div class="grid g3 srcgrid">
+    <div class="card"><h3>📊 S&amp;P 500 y EE.UU.</h3>
+      <a href="https://www.spglobal.com/spdji/es/indices/equity/sp-500/" target="_blank" rel="noopener">S&amp;P Dow Jones Indices — S&amp;P 500<span>spglobal.com</span></a>
+      <a href="https://fred.stlouisfed.org/series/SP500" target="_blank" rel="noopener">FRED — serie histórica SP500<span>fred.stlouisfed.org</span></a>
+      <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">Reserva Federal — calendario FOMC<span>federalreserve.gov</span></a>
+      <a href="https://www.bea.gov/data/personal-consumption-expenditures-price-index" target="_blank" rel="noopener">BEA — Índice PCE<span>bea.gov</span></a>
+      <a href="https://www.bloomberglinea.com/mercados/sp-500-avanza-con-el-repunte-de-la-ia-y-la-atencion-del-mercado-puesta-en-la-fed/" target="_blank" rel="noopener">Bloomberg Línea — peor noviembre desde 2008<span>bloomberglinea.com</span></a>
+      <a href="https://247wallst.com/investing/2026/12/01/its-official-the-sp-500-just-had-its-worst-november-since-2008/" target="_blank" rel="noopener">24/7 Wall St — cierre de noviembre 2026<span>247wallst.com</span></a>
+      <a href="https://www.bloomberglinea.com/mundo/estados-unidos/la-fed-sube-tasas-por-primera-vez-desde-2023-y-proyecta-otra-alza-antes-de-fin-de-ano/" target="_blank" rel="noopener">Bloomberg Línea — la Fed sube tasas<span>bloomberglinea.com</span></a>
+      <a href="https://www.sec.gov/investor" target="_blank" rel="noopener">SEC — Educación al inversionista<span>sec.gov</span></a>
+      <a href="https://brokercheck.finra.org/" target="_blank" rel="noopener">FINRA BrokerCheck<span>brokercheck.finra.org</span></a>
+      <a href="https://www.sipc.org/" target="_blank" rel="noopener">SIPC — protección de cuentas<span>sipc.org</span></a>
+    </div>
+    <div class="card"><h3>🇵🇪 Perú: banca, tasas y normativa</h3>
+      <a href="https://www.bcrp.gob.pe/politica-monetaria/decisiones-de-politica-monetaria.html" target="_blank" rel="noopener">BCRP — decisiones de política monetaria<span>bcrp.gob.pe</span></a>
+      <a href="https://estadisticas.bcrp.gob.pe/estadisticas/series/" target="_blank" rel="noopener">BCRP — series estadísticas<span>estadisticas.bcrp.gob.pe</span></a>
+      <a href="https://www.sbs.gob.pe/app/pp/EstadisticasSAEEPortal/Paginas/TIActivaTipoCreditoEmpresa.aspx?tip=B" target="_blank" rel="noopener">SBS — tasas activas por tipo de crédito<span>sbs.gob.pe</span></a>
+      <a href="https://www.sbs.gob.pe/app/retasas/paginas/retasasInicio.aspx" target="_blank" rel="noopener">SBS — Retasas (comparador oficial)<span>sbs.gob.pe</span></a>
+      <a href="https://www.sbs.gob.pe/noticia/detallenoticia/idnoticia/3914" target="_blank" rel="noopener">SBS — modifica Reglamento de Infracciones<span>sbs.gob.pe</span></a>
+      <a href="https://elperuano.pe/noticia/310030-como-deberan-protegerte-los-bancos-sbs-modifica-reglas-de-seguridad-y-prevencion-del-fraude-financiero" target="_blank" rel="noopener">El Peruano — nuevas reglas de seguridad y fraude<span>elperuano.pe</span></a>
+      <a href="https://larepublica.pe/economia/2026/11/30/sbs-endurece-sanciones-a-bancos-y-aseguradoras-por-fallas-de-ciberseguridad-y-proteccion-de-datos-de-clientes-hnews-1777350" target="_blank" rel="noopener">La República — SBS endurece sanciones<span>larepublica.pe</span></a>
+      <a href="https://rpp.pe/economia/economia/sbs-endurece-control-a-bancos-ocultar-ataques-ciberneticos-que-afecten-a-clientes-sera-infraccion-grave-noticia-1720503" target="_blank" rel="noopener">RPP — ocultar ciberataques será infracción grave<span>rpp.pe</span></a>
+      <a href="https://www.infobae.com/peru/2026/09/30/sbs-exigira-a-bancos-cajas-y-financieras-demostrar-desde-2027-si-tienen-capital-suficiente-para-resistir-tres-anos-de-crisis/" target="_blank" rel="noopener">Infobae — pruebas de capital desde 2027<span>infobae.com</span></a>
+      <a href="https://www.infobae.com/peru/2026/08/04/sbs-empresas-de-un-mismo-grupo-financiero-ya-no-podran-operar-con-reglas-de-riesgo-diferentes-desde-2027/" target="_blank" rel="noopener">Infobae — grupos financieros desde 2027<span>infobae.com</span></a>
+      <a href="https://www.infobae.com/peru/2026/11/13/mas-de-un-ano-despues-el-banco-central-de-reserva-del-peru-eleva-la-tasa-de-interes-de-referencia-a-450/" target="_blank" rel="noopener">Infobae — BCRP sube a 4,50%<span>infobae.com</span></a>
+      <a href="https://gestion.pe/economia/precios-al-alza-inflacion-alcanzo-su-nivel-mas-alto-en-tres-anos-que-esperar-al-cierre-del-2026-y-en-el-verano-noticia/" target="_blank" rel="noopener">Gestión — inflación en máximo de 3 años<span>gestion.pe</span></a>
+      <a href="https://rtc.pe/blog/bancos-baja-tasa-interes-peru" target="_blank" rel="noopener">RTC — TEA promedio de la banca (datos SBS)<span>rtc.pe</span></a>
+      <a href="https://www.fsd.org.pe/" target="_blank" rel="noopener">Fondo de Seguro de Depósitos<span>fsd.org.pe</span></a>
+    </div>
+    <div class="card"><h3>🏛️ Mercado de valores Perú</h3>
+      <a href="https://www.smv.gob.pe/" target="_blank" rel="noopener">SMV — Registro Público del Mercado de Valores<span>smv.gob.pe</span></a>
+      <a href="https://www.bvl.com.pe/" target="_blank" rel="noopener">Bolsa de Valores de Lima<span>bvl.com.pe</span></a>
+      <a href="https://www.bvl.com.pe/emisores/valores-extranjeros" target="_blank" rel="noopener">BVL — valores extranjeros (Mercado Global)<span>bvl.com.pe</span></a>
+      <a href="https://www.bvl.com.pe/mercado/participantes" target="_blank" rel="noopener">BVL — SABs autorizadas<span>bvl.com.pe</span></a>
+      <a href="https://www.cavali.com.pe/" target="_blank" rel="noopener">Cavali<span>cavali.com.pe</span></a>
+      <a href="https://www.sunat.gob.pe/" target="_blank" rel="noopener">SUNAT — renta anual<span>sunat.gob.pe</span></a>
+      <a href="https://www.inei.gob.pe/" target="_blank" rel="noopener">INEI — inflación<span>inei.gob.pe</span></a>
+      <h3 style="margin-top:1rem">⚛️ Criptografía post-cuántica</h3>
+      <a href="https://csrc.nist.gov/projects/post-quantum-cryptography" target="_blank" rel="noopener">NIST — PQC<span>csrc.nist.gov</span></a>
+      <a href="https://www.cisa.gov/quantum" target="_blank" rel="noopener">CISA — Quantum<span>cisa.gov</span></a>
+      <a href="https://www.cybersecuritydive.com/news/quantum-cryptography-white-house-executive-order/823530/" target="_blank" rel="noopener">Cybersecurity Dive — nuevos plazos PQC<span>cybersecuritydive.com</span></a>
+      <a href="https://www.keyfactor.com/blog/post-quantum-readiness-the-timeline-is-now-written-down/" target="_blank" rel="noopener">Keyfactor — PQC en servicios financieros<span>keyfactor.com</span></a>
+      <h3 style="margin-top:1rem">🔌 Datos en vivo</h3>
+      <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView (gráficos)<span>tradingview.com</span></a>
+      <a href="https://finnhub.io/" target="_blank" rel="noopener">Finnhub (cotizaciones y noticias)<span>finnhub.io</span></a>
+      <a href="https://www.exchangerate-api.com/" target="_blank" rel="noopener">ExchangeRate-API (tipo de cambio)<span>open.er-api.com</span></a>
+    </div>
+  </div>
+  <div class="card" style="margin-top:1rem">
+    <h3>🔑 Tu propia clave de Finnhub (opcional)</h3>
+    <p class="muted" style="font-size:.88rem">El sitio funciona sin hacer nada. Si las cotizaciones dejan de cargar por límite de uso, crea una clave gratuita en <a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io</a> y pégala aquí (solo se guarda en tu navegador).</p>
+    <div class="chatin"><input type="text" id="fhIn" placeholder="Tu clave de Finnhub"><button class="btn" id="fhSave">Guardar</button></div>
+  </div>
+</section>
 
 </main>
-<footer>BolsaVL · Proyecto educativo · Datos: open.er-api.com, CoinGecko, Finnhub · Última carga: <span id="loadTime"></span> · <a href="#" onclick="lockPortal();return false">🔒 Bloquear portal</a></footer>
+
+<footer>
+  ⚠️ <strong>Aviso:</strong> sitio educativo e informativo. No es asesoría financiera ni una recomendación personalizada de inversión; el “gurú” aplica reglas generales de buenas prácticas. Los datos de mercado vienen de terceros y pueden tener retrasos o errores. Toda inversión implica riesgo, incluida la pérdida del capital. Verifica las entidades en la <a href="https://www.smv.gob.pe/" target="_blank" rel="noopener">SMV</a>, la <a href="https://www.sbs.gob.pe/" target="_blank" rel="noopener">SBS</a> o <a href="https://brokercheck.finra.org/" target="_blank" rel="noopener">FINRA</a> antes de invertir. · Página cargada: <span id="loadTime"></span>
+</footer>
 
 <script>
 "use strict";
-/* ================= Puerta de acceso ================= */
-const GATE_HASH='090c50a2895cfadf783c0f6ed76b0f3dce76ac849d87d2b5077e1bba20cb5d6b';
-async function sha256(s){
-  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
-  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-}
-async function tryGate(){
-  const v=document.getElementById('gateKey').value.trim();
-  if(await sha256(v)===GATE_HASH){
-    localStorage.setItem('bvl_access','1'); openPortal();
-  }else{
-    document.getElementById('gateErr').textContent='Clave incorrecta';
-    document.getElementById('gateKey').value='';
-  }
-}
-function openPortal(){
-  document.getElementById('gate').style.display='none';
-  document.body.classList.remove('locked');
-}
-function lockPortal(){
-  localStorage.removeItem('bvl_access');
-  document.getElementById('gate').style.display='flex';
-  document.body.classList.add('locked');
-}
-document.getElementById('gateKey').addEventListener('keydown',e=>{if(e.key==='Enter')tryGate()});
-if(localStorage.getItem('bvl_access')==='1') openPortal();
-
-/* ================= Configuración interna ================= */
+/* ============ Config ============ */
 const _cfgA='MG1mdDUzNTZxcTEwcjlhZGVnOWR';
 const _cfgB='nbGZ0NTM1NnFxMTByOWFkZWc5ZA==';
 function _cfg(){ try{return atob(_cfgA+_cfgB).split('').reverse().join('');}catch(e){return '';} }
 function getKey(){ return localStorage.getItem('fhKey')||_cfg(); }
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-/* ================= Navegación ================= */
-const nav=document.getElementById('nav');
-function goTab(t){
-  const btn=document.querySelector(`nav button[data-tab="${t}"]`);
-  if(btn) btn.click(); window.scrollTo({top:0,behavior:'smooth'});
-}
-nav.addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b) return;
-  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
-  document.querySelectorAll('section.tab').forEach(x=>x.classList.remove('visible'));
-  b.classList.add('active');
-  document.getElementById('tab-'+b.dataset.tab).classList.add('visible');
-  location.hash=b.dataset.tab;
-});
-if(location.hash) goTab(location.hash.slice(1));
-document.getElementById('loadTime').textContent=new Date().toLocaleString('es-PE');
+/* ============ Utils ============ */
+const $=id=>document.getElementById(id);
+const fmt=(n,d=2)=> n==null||isNaN(n)?'—':Number(n).toLocaleString('es-PE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd=(n,d=0)=>'US$'+fmt(n,d);
+const sign=n=>(n>=0?'+':'')+fmt(n)+'%';
+$('loadTime').textContent=new Date().toLocaleString('es-PE');
 
-/* ================= Utilidades ================= */
-const fmt=(n,d=2)=> n==null?'—':Number(n).toLocaleString('es-PE',{minimumFractionDigits:d,maximumFractionDigits:d});
-function row(sym,name,px,chgPct,pfx=''){
-  const cls=chgPct==null?'':(chgPct>=0?'up':'down');
-  const arrow=chgPct==null?'':(chgPct>=0?'▲':'▼');
-  return `<div class="kpi"><div><span class="sym">${sym}</span><span class="name">${name}</span></div>
-    <div><span class="px">${pfx}${px}</span><span class="chg ${cls}">${arrow} ${chgPct==null?'':fmt(Math.abs(chgPct))+'%'}</span></div></div>`;
+const HAS_CHART=typeof Chart!=='undefined';
+if(HAS_CHART){ Chart.defaults.color='#8fa0c2';
+Chart.defaults.font.family='Inter, system-ui, sans-serif';
+Chart.defaults.borderColor='rgba(34,49,79,.6)';
+Chart.defaults.plugins.legend.labels.boxWidth=12; }
+const C={up:'#22c983',down:'#ff5470',accent:'#5b8cff',accent2:'#8b5cf6',warn:'#ffbf47',info:'#38bdf8',dim:'#5f6f92'};
+const charts={};
+function mkChart(id,cfg){ if(!HAS_CHART) return null; if(charts[id]) charts[id].destroy(); charts[id]=new Chart($(id),cfg); return charts[id]; }
+const moneyTick={callback:v=>'$'+(Math.abs(v)>=1e6?(v/1e6).toFixed(1)+'M':Math.abs(v)>=1e3?(v/1e3).toFixed(0)+'k':v)};
+
+/* ============ Navegación ============ */
+const loadedTabs=new Set();
+function showTab(t){
+  const b=document.querySelector(`nav button[data-tab="${t}"]`); if(!b) return;
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('section.tab').forEach(x=>x.classList.toggle('visible',x.id==='tab-'+t));
+  history.replaceState(null,'','#'+t);
+  if(!loadedTabs.has(t)){ loadedTabs.add(t); (tabInit[t]||(()=>{}))(); }
+  window.scrollTo({top:0,behavior:'smooth'});
 }
-function drawLine(canvasId,data,color){
-  const c=document.getElementById(canvasId); if(!c||!data||data.length<2) return;
-  const ctx=c.getContext('2d'); const W=c.width,H=c.height,pad=6;
-  ctx.clearRect(0,0,W,H);
-  const min=Math.min(...data),max=Math.max(...data),rng=(max-min)||1;
-  const x=i=>pad+i*(W-2*pad)/(data.length-1);
-  const y=v=>H-pad-(v-min)*(H-2*pad)/rng;
-  ctx.beginPath(); ctx.moveTo(x(0),y(data[0]));
-  data.forEach((v,i)=>ctx.lineTo(x(i),y(v)));
-  ctx.strokeStyle=color; ctx.lineWidth=2; ctx.stroke();
-  ctx.lineTo(x(data.length-1),H-pad); ctx.lineTo(x(0),H-pad); ctx.closePath();
-  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,color+'44'); g.addColorStop(1,color+'00');
-  ctx.fillStyle=g; ctx.fill();
-  ctx.fillStyle='#93a3c4'; ctx.font='12px Segoe UI';
-  ctx.fillText(fmt(max,0),pad,14); ctx.fillText(fmt(min,0),pad,H-10);
-}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) showTab(b.dataset.tab);});
+
+/* ============ Tape ============ */
 const tape={};
-function updTape(k,txt){ tape[k]=txt;
-  document.getElementById('tapeIn').innerHTML=Object.values(tape).join('');
-}
-const tItm=(s,p,ch)=>`<span class="itm"><span class="sym">${s}</span>${p} <span class="${ch==null?'':(ch>=0?'up':'down')}">${ch==null?'':(ch>=0?'▲':'▼')+fmt(Math.abs(ch))+'%'}</span></span>`;
+function updTape(k,html){ tape[k]=html; $('tapeIn').innerHTML=Object.values(tape).join(''); }
+const tItm=(s,p,ch)=>`<span class="itm"><b>${s}</b>${p} <span class="${ch==null?'':(ch>=0?'up':'down')}">${ch==null?'':(ch>=0?'▲':'▼')+fmt(Math.abs(ch))+'%'}</span></span>`;
 
-/* ================= FX ================= */
+/* ============ Datos en vivo ============ */
+async function fh(path){ const r=await fetch(`https://finnhub.io/api/v1/${path}${path.includes('?')?'&':'?'}token=${getKey()}`); if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }
+const live={spy:null,hi52:null,lo52:null,pen:null,src:'demo'};
+// Respaldo: cierre del índice 30-nov-2026 vs. máximo 6-oct-2026
+const FALLBACK={dd:6.07,dp:0.65,label:'S&P 500 al cierre del 30-nov-2026 (respaldo)'};
+
 async function loadFX(){
-  const el=document.getElementById('fxList'),st=document.getElementById('fxStatus');
   try{
     const j=await (await fetch('https://open.er-api.com/v6/latest/USD')).json();
-    if(j.result!=='success') throw new Error('API error');
-    const rt=j.rates;
-    el.innerHTML=
-      row('USD/PEN','Dólar → Sol peruano',fmt(rt.PEN,3),null)+
-      row('EUR/USD','Euro → Dólar',fmt(1/rt.EUR,4),null)+
-      row('USD/CLP','Dólar → Peso chileno',fmt(rt.CLP,1),null)+
-      row('USD/COP','Dólar → Peso colombiano',fmt(rt.COP,0),null)+
-      row('USD/BRL','Dólar → Real brasileño',fmt(rt.BRL,3),null);
-    st.textContent='Tipos de referencia diarios · '+new Date(j.time_last_update_utc).toLocaleString('es-PE');
-    updTape('fx',tItm('USD/PEN',fmt(rt.PEN,3),null)+tItm('EUR/USD',fmt(1/rt.EUR,4),null));
-  }catch(e){ st.textContent='⚠️ No se pudo cargar el tipo de cambio. Se reintentará.'; }
+    if(j.result!=='success') throw 0;
+    live.pen=j.rates.PEN; $('penPx').textContent=fmt(j.rates.PEN,3);
+    updTape('fx',tItm('USD/PEN',fmt(j.rates.PEN,3),null)+tItm('EUR/USD',fmt(1/j.rates.EUR,4),null));
+  }catch(e){ $('penPx').textContent='3,477'; }
+}
+async function loadSPY(){
+  try{
+    const q=await fh('quote?symbol=SPY'); if(!q.c) throw new Error('sin datos');
+    live.spy=q; live.src='live';
+    try{ const m=await fh('stock/metric?symbol=SPY&metric=all'); live.hi52=m.metric&&m.metric['52WeekHigh']; live.lo52=m.metric&&m.metric['52WeekLow']; }catch(e){}
+    if(live.hi52 && q.c>live.hi52) live.hi52=q.c;
+  }catch(e){ live.src='demo'; }
+  renderGuru();
 }
 
-/* ================= Cripto ================= */
-async function loadCrypto(){
-  const el=document.getElementById('cryptoList'),st=document.getElementById('cryptoStatus');
-  try{
-    const j=await (await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,cardano&vs_currencies=usd&include_24hr_change=true')).json();
-    el.innerHTML=
-      row('BTC','Bitcoin',fmt(j.bitcoin.usd,0),j.bitcoin.usd_24h_change,'US$')+
-      row('ETH','Ethereum',fmt(j.ethereum.usd,0),j.ethereum.usd_24h_change,'US$')+
-      row('SOL','Solana',fmt(j.solana.usd,2),j.solana.usd_24h_change,'US$')+
-      row('ADA','Cardano',fmt(j.cardano.usd,3),j.cardano.usd_24h_change,'US$');
-    st.textContent='Variación 24h · '+new Date().toLocaleTimeString('es-PE');
-    updTape('cr',tItm('BTC',fmt(j.bitcoin.usd,0),j.bitcoin.usd_24h_change)+tItm('ETH',fmt(j.ethereum.usd,0),j.ethereum.usd_24h_change));
-  }catch(e){ st.textContent='⚠️ CoinGecko no respondió (límite de peticiones). Se reintentará.'; }
+/* ============ Gurú ============ */
+const PHASES=[
+  {max:3,  name:'Cerca de máximos',  emoji:'🟢', msg:'El mercado está cerca de sus máximos. Es momento de <b>disciplina, no de euforia</b>: sigue con tu aporte mensual normal y no aumentes tu apuesta por miedo a “quedarte fuera”.',
+   acts:[['📅','Mantén tu aporte mensual (DCA) sin cambios.'],['⚖️','Si tu porcentaje en acciones se pasó de tu meta, rebalancea.'],['🧯','Revisa que tu fondo de emergencia esté completo.']]},
+  {max:10, name:'Retroceso normal',  emoji:'🟡', msg:'El índice está en un <b>retroceso normal</b>: caídas de 5–10% ocurren casi todos los años. No es una señal para vender; es ruido de corto plazo.',
+   acts:[['📅','Sigue aportando: hoy compras más participaciones con el mismo dinero.'],['🙈','Evita revisar el portafolio a diario.'],['📚','Repasa el gráfico de caídas históricas en la Guía visual.']]},
+  {max:20, name:'Corrección',        emoji:'🟠', msg:'El S&amp;P 500 está en <b>corrección</b> (−10% a −20%). Históricamente, comprar en correcciones y mantener ha sido rentable a largo plazo.',
+   acts:[['➕','Si tienes liquidez extra reservada para invertir, considera un aporte adicional escalonado.'],['🚫','No vendas por miedo: congelarías la pérdida.'],['🧘','Recuerda tu horizonte: ¿necesitas este dinero en los próximos 5 años?']]},
+  {max:30, name:'Caída fuerte',      emoji:'🔴', msg:'<b>Caída fuerte.</b> Momentos así asustan, pero han sido de las mejores oportunidades de compra para quien tiene horizonte largo y su emergencia cubierta.',
+   acts:[['🪜','Invierte el dinero extra en 3–4 tramos, uno por mes.'],['🛟','No toques tu fondo de emergencia para comprar.'],['📵','Apaga las noticias; sigue el plan.']]},
+  {max:999,name:'Mercado bajista',   emoji:'🟥', msg:'<b>Mercado bajista</b> (más de −20%). Todas las caídas de este tipo se han recuperado, aunque algunas tardaron años. La clave es sobrevivir sin vender.',
+   acts:[['🪜','Aportes escalonados si tu situación lo permite.'],['🧾','Si tienes pérdidas realizadas, consulta su tratamiento tributario.'],['🧘','Recuerda 2008 y 2020: quien se quedó, se recuperó.']]}
+];
+function profile(){
+  return {age:+$('pAge').value||30, hz:+$('pHz').value||10, mon:+$('pMon').value||0, ini:+$('pIni').value||0,
+    risk:document.querySelector('#pRisk .on').dataset.r, em:$('pEm').checked, debt:$('pDebt').checked};
 }
-async function loadCryptoCharts(){
-  try{
-    const [b,eth]=await Promise.all([
-      fetch('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=30&interval=daily').then(r=>r.json()),
-      fetch('https://api.coingecko.com/api/v3/coins/ethereum/market_chart?vs_currency=usd&days=30&interval=daily').then(r=>r.json())
-    ]);
-    drawLine('btcChart',b.prices.map(p=>p[1]),'#ffb547');
-    drawLine('ethChart',eth.prices.map(p=>p[1]),'#4da3ff');
-  }catch(e){ document.getElementById('btcChartStatus').textContent='⚠️ No se pudo cargar el histórico ahora.'; }
+function allocation(p){
+  let eq={c:40,m:65,a:85}[p.risk];
+  if(p.hz<3) eq=Math.min(eq,20); else if(p.hz<5) eq=Math.min(eq,40); else if(p.hz>=15 && p.risk!=='c') eq=Math.min(90,eq+5);
+  if(p.age>=60) eq=Math.min(eq,50);
+  return {sp:eq,safe:100-eq};
 }
-
-/* ================= Acciones ================= */
-const STOCKS=[['SPY','ETF S&P 500'],['QQQ','ETF Nasdaq 100'],['AAPL','Apple'],['NVDA','Nvidia'],['BAP','Credicorp (Perú)'],['SCCO','Southern Copper']];
-async function quote(sym){
-  const r=await fetch(`https://finnhub.io/api/v1/quote?symbol=${sym}&token=${getKey()}`);
-  return r.json();
-}
-async function loadStocks(){
-  const el=document.getElementById('stockList'),st=document.getElementById('stockStatus'),bd=document.getElementById('stockBadge');
-  try{
-    const out=[]; let tp='';
-    for(const [s,n] of STOCKS){
-      const q=await quote(s);
-      if(q.c){ out.push(row(s,n,fmt(q.c),q.dp,'US$')); tp+=tItm(s,fmt(q.c),q.dp); }
-    }
-    if(!out.length) throw new Error('sin datos');
-    el.innerHTML=out.join('');
-    bd.textContent='EN VIVO'; bd.className='badge live';
-    st.textContent='Finnhub en vivo · '+new Date().toLocaleTimeString('es-PE');
-    updTape('st',tp);
-  }catch(e){
-    bd.textContent='ERROR'; bd.className='badge demo';
-    st.textContent='⚠️ Finnhub no respondió ('+e.message+'). Se reintentará en 60 s.';
+function renderGuru(){
+  const p=profile();
+  let dd,dp,px,hiTxt;
+  if(live.src==='live'){
+    const q=live.spy; px=q.c; dp=q.dp;
+    dd=live.hi52?Math.max(0,(1-q.c/live.hi52)*100):null;
+    $('spyPx').textContent=usd(q.c,2);
+    $('spyChg').innerHTML=`<span class="${dp>=0?'up':'down'}">${dp>=0?'▲':'▼'} ${sign(dp)}</span> hoy`;
+    hiTxt=live.hi52?'Máx. 52 sem: '+usd(live.hi52,2):'máximo no disponible';
+    $('liveBadge').textContent='en vivo'; $('liveBadge').className='badge live';
+    updTape('spy',tItm('SPY',fmt(q.c),dp));
+  }else{
+    dd=FALLBACK.dd; dp=FALLBACK.dp;
+    $('spyPx').textContent='7.344,73'; $('spyChg').innerHTML='S&amp;P 500 · cierre 30-nov';
+    hiTxt='vs. récord 7.818,93 (6-oct)';
+    $('liveBadge').textContent='datos de respaldo'; $('liveBadge').className='badge warn';
   }
-}
+  if(dd==null) dd=FALLBACK.dd;
+  $('spyDD').innerHTML=`<span class="${dd<3?'up':dd<10?'warn':'down'}">−${fmt(dd,1)}%</span>`;
+  $('spyHi').textContent=hiTxt;
+  const idx=PHASES.findIndex(ph=>dd<ph.max), ph=PHASES[idx];
+  [...$('phaseBar').children].forEach((d,i)=>{d.classList.toggle('on',i===idx);d.style.opacity=i===idx?1:.35;});
 
-/* ================= Mercado Global por sector ================= */
-const SECTORS={
-  tech:[['AAPL','Apple'],['MSFT','Microsoft'],['NVDA','Nvidia'],['TSLA','Tesla'],['GOOGL','Alphabet (Google)'],['AMZN','Amazon'],['META','Meta']],
-  food:[['KO','Coca-Cola'],['PEP','PepsiCo'],['MCD','McDonald\'s'],['WMT','Walmart'],['SBUX','Starbucks']],
-  etf:[['SPY','SPDR S&P 500'],['QQQ','Invesco Nasdaq 100'],['DIA','SPDR Dow Jones'],['VT','Vanguard Total World']],
-  peru:[['BAP','Credicorp'],['SCCO','Southern Copper'],['IFS','Intercorp Financial']]
-};
-let curSec='tech';
-document.getElementById('secPills').addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b) return;
-  document.querySelectorAll('#secPills button').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on'); curSec=b.dataset.sec; loadSector();
-});
-async function loadSector(){
-  const el=document.getElementById('secList'),st=document.getElementById('secStatus');
-  el.innerHTML='<div class="status">Cargando sector…</div>';
-  try{
-    const out=[];
-    for(const [s,n] of SECTORS[curSec]){
-      const q=await quote(s);
-      if(q.c) out.push(row(s,n,fmt(q.c),q.dp,'US$'));
-    }
-    el.innerHTML=out.join('')||'<div class="status">Sin datos ahora.</div>';
-    st.textContent='Cotización de origen (EE.UU.) vía Finnhub · '+new Date().toLocaleTimeString('es-PE');
-  }catch(e){ st.textContent='⚠️ Error al cargar el sector.'; }
-}
+  let msg=`${ph.emoji} <b>${ph.name}.</b> `+ph.msg.replace(/^<b>[^<]*<\/b>\s*/,'');
+  const acts=[...ph.acts];
+  if(Math.abs(dp)>=2) acts.unshift(['⚡',`Día muy volátil (${sign(dp)}). No tomes decisiones por emoción hoy.`]);
+  if(p.debt){ msg='💳 <b>Antes que nada: paga tu deuda cara.</b> La tarjeta de crédito promedia ~74% TEA en Perú; ningún índice rinde eso. Destina tu aporte a la deuda y vuelve aquí cuando esté en cero.'; acts.unshift(['💳','Prioridad 1: cancelar deuda de tarjeta o préstamo caro.']); }
+  else if(!p.em){ acts.unshift(['🛟',`Arma primero tu fondo de emergencia (3–6 meses de gastos) en un depósito a plazo; luego invierte en el S&P 500.`]); }
+  if(p.hz<5) acts.push(['⏳','Tu horizonte es corto (<5 años): el S&P 500 puede caer 30% o más en ese plazo. Mantén la mayor parte en instrumentos seguros.']);
+  $('guruMsg').innerHTML=msg;
+  $('guruActions').innerHTML=acts.slice(0,4).map(a=>`<div class="action"><span class="ic">${a[0]}</span><span>${a[1]}</span></div>`).join('');
+  $('guruTime').textContent=(live.src==='live'?'SPY en vivo vía Finnhub · ':'Sin conexión a cotizaciones: usando el último cierre conocido · ')+new Date().toLocaleTimeString('es-PE');
 
-/* ================= Noticias ================= */
-function tAgo(ts){
-  const m=Math.round((Date.now()/1000-ts)/60);
-  if(m<60) return `hace ${m} min`;
-  const h=Math.round(m/60); if(h<24) return `hace ${h} h`;
-  return `hace ${Math.round(h/24)} d`;
+  // asignación
+  const al=allocation(p);
+  mkChart('allocChart',{type:'doughnut',data:{labels:['ETF S&P 500','Renta fija / depósitos'],datasets:[{data:[al.sp,al.safe],backgroundColor:[C.accent,C.up],borderWidth:0}]},
+    options:{maintainAspectRatio:false,cutout:'68%',plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>`${c.label}: ${c.raw}%`}}}}});
+  $('allocTxt').innerHTML=`<b>${al.sp}%</b> en S&amp;P 500 y <b>${al.safe}%</b> en instrumentos seguros, según tu tolerancia, edad y horizonte de ${p.hz} años.`;
+
+  // proyección
+  const yrs=Math.max(1,Math.min(50,p.hz)), labels=[], sc={pes:[],base:[],opt:[],inv:[]};
+  const rates={pes:.04,base:.07,opt:.10};
+  for(let y=0;y<=yrs;y++){
+    labels.push('Año '+y);
+    sc.inv.push(p.ini+p.mon*12*y);
+    for(const k of ['pes','base','opt']){ const rm=Math.pow(1+rates[k],1/12)-1, n=y*12; sc[k].push(p.ini*Math.pow(1+rm,n)+(rm?p.mon*(Math.pow(1+rm,n)-1)/rm:p.mon*n)); }
+  }
+  mkChart('projChart',{type:'line',data:{labels,datasets:[
+    {label:'Optimista 10%',data:sc.opt,borderColor:C.up,backgroundColor:'rgba(34,201,131,.08)',fill:'+1',tension:.3,pointRadius:0},
+    {label:'Base 7%',data:sc.base,borderColor:C.accent,borderWidth:3,tension:.3,pointRadius:0},
+    {label:'Pesimista 4%',data:sc.pes,borderColor:C.warn,tension:.3,pointRadius:0},
+    {label:'Aportado',data:sc.inv,borderColor:C.dim,borderDash:[5,5],tension:0,pointRadius:0}]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},scales:{y:{ticks:moneyTick}},plugins:{tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${usd(c.raw)}`}}}}});
+  $('projTxt').innerHTML=`Con ${usd(p.mon)}/mes durante ${yrs} años aportas <b>${usd(sc.inv[yrs])}</b>; en el escenario base podrías llegar a <b class="up">${usd(sc.base[yrs])}</b>. Rentabilidades anuales hipotéticas, no garantizadas.`;
 }
+// perfil persistente
+const PF=['pAge','pHz','pMon','pIni'];
+try{ const sv=JSON.parse(ls.get('guruProfile','null')); if(sv){ PF.forEach(k=>{if(sv[k]!=null)$(k).value=sv[k]}); $('pEm').checked=sv.em; $('pDebt').checked=sv.debt;
+  document.querySelectorAll('#pRisk button').forEach(b=>b.classList.toggle('on',b.dataset.r===sv.risk)); } }catch(e){}
+function saveProfile(){ const p=profile(); ls.set('guruProfile',JSON.stringify({pAge:p.age,pHz:p.hz,pMon:p.mon,pIni:p.ini,em:p.em,debt:p.debt,risk:p.risk})); renderGuru(); }
+[...PF,'pEm','pDebt'].forEach(k=>$(k).addEventListener('input',saveProfile));
+$('pRisk').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; document.querySelectorAll('#pRisk button').forEach(x=>x.classList.toggle('on',x===b)); saveProfile();});
+
+/* ============ Chat del gurú ============ */
+const KB=[
+  [/etf|voo|ivv|spy|cspx|vuaa|cu[aá]l compro|qu[eé] compro/i,'Para el S&P 500 lo esencial es <b>bajo costo</b>: VOO o IVV (0,03% anual) si compras en EE.UU. o por la BVL; <b>CSPX o VUAA</b> (UCITS, Irlanda) si usas un broker internacional: acumulan dividendos y evitan el impuesto sucesorio de EE.UU. Mira el comparador en “Cómo invertir desde Perú”.'],
+  [/momento|entrar|ahora|cu[aá]ndo/i,()=>`Nadie acierta el momento perfecto de forma constante. Hoy el gurú lee: <b>${PHASES[PHASES.findIndex(ph=>(live.src==='live'&&live.hi52?(1-live.spy.c/live.hi52)*100:FALLBACK.dd)<ph.max)].name}</b>. La regla: empieza ya con un aporte mensual fijo (DCA). Si tienes una suma grande, la evidencia favorece invertir pronto; si te da miedo, divídela en 3–6 meses.`],
+  [/cae|caida|caída|crash|baja|p[aá]nico|bajista/i,'Si el mercado cae: 1) no vendas, 2) sigue aportando, 3) si tienes liquidez extra reservada, compra en tramos. Desde 1995 el S&P 500 se recuperó de −49%, −57%, −34% y −25%. Revisa el gráfico de mercados bajistas en la Guía visual.'],
+  [/broker|sab|cuenta|abrir|interactive|plataforma/i,'Desde Perú tienes 3 rutas: <b>SAB peruana</b> (Mercado Global BVL, regulada por SMV), <b>broker internacional</b> que acepte peruanos (verifícalo en FINRA BrokerCheck) o un <b>fondo mutuo</b> local. Para montos pequeños y simplicidad: SAB; para costos mínimos y UCITS: broker internacional.'],
+  [/impuesto|sunat|tribut|declar|renta/i,'Ganancias por venta de valores = renta de capital; para valores extranjeros la tasa efectiva habitual es ~5% sobre la ganancia neta, declarada en la Renta Anual. Los dividendos de ETFs de EE.UU. sufren 30% de retención en origen. Confirma siempre en SUNAT o con un contador.'],
+  [/ucits|irland|acumul|sucesor|herencia/i,'UCITS son fondos europeos (p. ej. domiciliados en Irlanda). Para un peruano tienen 2 ventajas: la retención sobre dividendos de EE.UU. baja a 15% dentro del fondo y no hay impuesto sucesorio de EE.UU. (que aplica a no residentes con más de US$60.000 en activos estadounidenses). Ejemplos: CSPX, VUAA.'],
+  [/tarjeta|deuda|pr[eé]stamo|cr[eé]dito/i,'Primero la deuda. La TEA promedio de tarjetas en Perú ronda 74% y la de préstamos personales a más de un año ~25%, frente a ~10% anual histórico del S&P 500. Pagar la deuda es el mejor “retorno” garantizado.'],
+  [/cu[aá]ntic|cripto(graf)|pqc|nist|seguridad/i,'Es el riesgo de que futuros computadores cuánticos rompan el cifrado RSA/ECC que protege la banca. EE.UU. recomienda migrar a los estándares post-cuánticos del NIST (FIPS 203/204/205) con plazos 2030–2035. Para ti: actualiza apps, usa passkeys/2FA y no vendas por esto. Detalle en “Riesgos”.'],
+  [/dca|mensual|promedio|aporte/i,'DCA (aportes periódicos) = invertir el mismo monto cada mes, sin importar el precio. Compras más participaciones cuando está barato y menos cuando está caro, y quitas la emoción. Pruébalo con el simulador de la Guía visual.'],
+  [/bvl|lima|per[uú]|soles?|d[oó]lar|cambio/i,'Invertir en el S&P 500 es invertir en dólares. Si el sol se deprecia, ganas extra en soles. Convierte por partes y compara tipo de cambio entre tu banco y casas de cambio digitales registradas en la SBS.'],
+  [/cripto|bitcoin|btc/i,'Las criptomonedas son mucho más volátiles que el S&P 500. Si quieres exposición, que sea una parte pequeña (p. ej. ≤5%) del portafolio y solo después de tener tu base en índices.'],
+  [/rebalanc/i,'Rebalancear = volver a tu mezcla objetivo (p. ej. 65% acciones / 35% renta fija) una vez al año o si te desvías más de 5 puntos. Así vendes caro y compras barato de forma automática.']
+];
+function botSay(html){ const d=document.createElement('div'); d.className='msg bot'; d.innerHTML=html; $('chat').appendChild(d); $('chat').scrollTop=1e9; }
+function ask(q){
+  if(!q.trim()) return;
+  const m=document.createElement('div'); m.className='msg me'; m.textContent=q; $('chat').appendChild(m);
+  const hit=KB.find(k=>k[0].test(q));
+  setTimeout(()=>botSay(hit?(typeof hit[1]==='function'?hit[1]():hit[1]):'Buena pregunta. Por ahora sé responder sobre ETFs, brokers, impuestos, caídas, DCA, UCITS, deudas, dólar, cripto y riesgo cuántico. Prueba con una de las preguntas sugeridas 👇'),350);
+  $('chatIn').value='';
+}
+botSay('👋 Hola, soy tu gurú del S&amp;P 500. Completa tu perfil arriba y pregúntame lo que quieras sobre cómo invertir desde Perú.');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) ask(b.textContent);});
+$('chatBtn').addEventListener('click',()=>ask($('chatIn').value));
+$('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter') ask($('chatIn').value);});
+
+/* ============ Mercado ============ */
+function tv(id,widget,cfg){
+  const host=$(id); host.innerHTML='';
+  const w=document.createElement('div'); w.className='tradingview-widget-container'; w.style.height='100%';
+  const inner=document.createElement('div'); inner.className='tradingview-widget-container__widget'; inner.style.height='100%'; w.appendChild(inner);
+  const s=document.createElement('script'); s.src=`https://s3.tradingview.com/external-embedding/embed-widget-${widget}.js`; s.async=true;
+  s.innerHTML=JSON.stringify(Object.assign({locale:'es',colorTheme:'dark',isTransparent:true,width:'100%',height:'100%'},cfg));
+  w.appendChild(s); host.appendChild(w);
+}
+const ETFS=[['SPY','SPDR S&P 500'],['VOO','Vanguard S&P 500'],['IVV','iShares Core S&P 500'],['SPYM','SPDR Portfolio S&P 500'],['RSP','S&P 500 igual ponderación']];
+const MEGA=[['NVDA','Nvidia'],['AAPL','Apple'],['MSFT','Microsoft'],['AMZN','Amazon'],['GOOGL','Alphabet'],['META','Meta'],['AVGO','Broadcom']];
+const qrow=(s,n,q)=>`<div class="qrow"><div><span class="s">${s}</span><span class="n">${n}</span></div><span class="p">${usd(q.c,2)}</span><span class="c ${q.dp>=0?'up':'down'}">${q.dp>=0?'▲':'▼'} ${fmt(Math.abs(q.dp))}%</span></div>`;
+async function loadList(list,el){
+  const out=[]; let tp='';
+  for(const [s,n] of list){ try{ const q=await fh('quote?symbol='+s); if(q.c){ out.push(qrow(s,n,q)); tp+=tItm(s,fmt(q.c),q.dp);} }catch(e){} }
+  $(el).innerHTML=out.join('')||'<div class="status">⚠️ Cotizaciones no disponibles ahora (límite de la API). Usa los gráficos de TradingView o agrega tu clave en “Fuentes”.</div>';
+  return {ok:out.length>0,tp};
+}
+async function loadETFs(){
+  const r=await loadList(ETFS,'etfList');
+  $('stockBadge').textContent=r.ok?'en vivo':'sin datos'; $('stockBadge').className='badge '+(r.ok?'live':'warn');
+  $('etfStatus').textContent=r.ok?'Finnhub · '+new Date().toLocaleTimeString('es-PE'):'';
+  if(r.ok) updTape('etf',r.tp);
+  const m=await loadList(MEGA,'megaList'); if(m.ok) updTape('mega',m.tp);
+}
+function tAgo(ts){ const m=Math.round((Date.now()/1000-ts)/60); if(m<60) return `hace ${m} min`; const h=Math.round(m/60); return h<24?`hace ${h} h`:`hace ${Math.round(h/24)} d`; }
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function loadNews(){
-  const g=document.getElementById('newsGrid'),st=document.getElementById('newsStatus');
-  g.innerHTML='<div class="status">Cargando noticias…</div>';
   try{
-    const j=await (await fetch(`https://finnhub.io/api/v1/news?category=general&token=${getKey()}`)).json();
-    if(!Array.isArray(j)||!j.length) throw new Error('sin datos');
-    g.innerHTML=j.slice(0,18).map(n=>`
-      <div class="nw">
-        <span class="src">${n.source||'—'}</span>
-        <a href="${n.url}" target="_blank" rel="noopener">${n.headline}</a>
-        <span class="tm">🕐 ${tAgo(n.datetime)}</span>
-      </div>`).join('');
-    st.textContent='Titulares internacionales de mercados · Actualizado: '+new Date().toLocaleTimeString('es-PE');
-  }catch(e){ st.textContent='⚠️ No se pudieron cargar noticias ('+e.message+').'; g.innerHTML=''; }
+    const j=await fh('news?category=general'); if(!Array.isArray(j)||!j.length) throw new Error('sin datos');
+    $('newsGrid').innerHTML=j.slice(0,12).map(n=>`<div class="card"><span class="badge">${esc(n.source)}</span><p style="margin:.5rem 0;font-weight:600;font-size:.92rem"><a href="${esc(n.url)}" target="_blank" rel="noopener" style="color:var(--text)">${esc(n.headline)}</a></p><span class="status">🕐 ${tAgo(n.datetime)}</span></div>`).join('');
+    $('newsStatus').textContent='Titulares internacionales (en inglés) vía Finnhub.';
+  }catch(e){ $('newsGrid').innerHTML=''; $('newsStatus').innerHTML='⚠️ No se pudieron cargar los titulares. Revisa <a href="https://www.bloomberglinea.com/mercados/" target="_blank" rel="noopener">Bloomberg Línea — Mercados</a>.'; }
+}
+function initMercado(){
+  tv('tvChart','advanced-chart',{symbol:'AMEX:SPY',interval:'D',timezone:'America/Lima',style:'1',allow_symbol_change:true,studies:['STD;SMA','STD;RSI'],backgroundColor:'rgba(0,0,0,0)',hide_side_toolbar:false});
+  tv('tvTech','technical-analysis',{symbol:'AMEX:SPY',interval:'1D',showIntervalTabs:true,displayMode:'single'});
+  tv('tvVix','mini-symbol-overview',{symbol:'TVC:VIX',dateRange:'3M',chartOnly:false});
+  tv('tvBond','mini-symbol-overview',{symbol:'TVC:US10Y',dateRange:'12M',chartOnly:false});
+  tv('tvPen','mini-symbol-overview',{symbol:'FX_IDC:USDPEN',dateRange:'12M',chartOnly:false});
+  tv('tvHeat','stock-heatmap',{dataSource:'SPX500',grouping:'sector',blockSize:'market_cap_basic',blockColor:'change',hasTopBar:true,isDataSetEnabled:false,isZoomEnabled:true,hasSymbolTooltip:true});
+  loadETFs(); loadNews();
 }
 
-/* ================= Ciclo ================= */
-function refreshAll(){ loadFX(); loadCrypto(); loadStocks(); }
-refreshAll(); loadCryptoCharts(); loadSector(); loadNews();
-setInterval(refreshAll,60000);
-setInterval(loadCryptoCharts,15*60000);
-
-/* ================= Checklist ================= */
-const boxes=document.querySelectorAll('#checklist input[type=checkbox]');
-function paintChecklist(){
-  let done=0;
-  boxes.forEach(b=>{
-    const v=localStorage.getItem('chk_'+b.dataset.k)==='1';
-    b.checked=v; b.nextElementSibling.classList.toggle('done',v);
-    if(v)done++;
-  });
-  const pct=Math.round(done/boxes.length*100);
-  document.getElementById('pbar').style.width=pct+'%';
-  document.getElementById('ptext').textContent=`Progreso: ${done} de ${boxes.length} pasos (${pct}%)`;
+/* ============ Guía visual ============ */
+// Retorno total anual S&P 500 (%). 2025 aproximado.
+const ANNUAL={1995:37.58,1996:22.96,1997:33.36,1998:28.58,1999:21.04,2000:-9.10,2001:-11.89,2002:-22.10,2003:28.68,2004:10.88,2005:4.91,2006:15.79,2007:5.49,2008:-37.00,2009:26.46,2010:15.06,2011:2.11,2012:16.00,2013:32.39,2014:13.69,2015:1.38,2016:11.96,2017:21.83,2018:-4.38,2019:31.49,2020:18.40,2021:28.71,2022:-18.11,2023:26.29,2024:25.02,2025:17.9};
+const YEARS=Object.keys(ANNUAL).map(Number);
+const STEPS=[
+  ['🛟 Paso 1 · Fondo de emergencia','Antes de invertir un sol en bolsa, separa <b>3 a 6 meses de gastos</b> en un depósito a plazo o cuenta de ahorro de una entidad supervisada por la SBS (cubierta por el Fondo de Seguro de Depósitos). Así nunca tendrás que vender tus ETFs en mal momento por una emergencia.','Hoy los depósitos a 181–360 días pagan entre ~3% y ~5,6% TEA según la entidad (ver “Banca y tasas”).'],
+  ['💳 Paso 2 · Elimina la deuda cara','Pagar una tarjeta al ~74% TEA es una rentabilidad garantizada que ninguna bolsa iguala. Cancela tarjetas y préstamos de consumo caros antes de invertir.','Regla del gurú: si la tasa de tu deuda supera el 10% anual, págala primero.'],
+  ['🏦 Paso 3 · Abre tu broker','Elige entre una <b>SAB peruana</b> (Mercado Global BVL), un <b>broker internacional</b> que acepte peruanos o un <b>fondo mutuo</b>. Verifica siempre la entidad en la SMV o en FINRA BrokerCheck y activa 2FA.','Documentos típicos: DNI, comprobante de domicilio, declaración de origen de fondos y, en brokers de EE.UU., el formulario W-8BEN.'],
+  ['🧺 Paso 4 · Elige tu ETF','Un solo ETF del S&amp;P 500 te da 500 empresas. Prioriza el <b>gasto anual más bajo</b>: VOO/IVV (0,03%) o, si usas un broker internacional, CSPX/VUAA (UCITS, acumulación).','Evita ETFs apalancados (2x, 3x) o inversos: no son para largo plazo.'],
+  ['📅 Paso 5 · Aporta cada mes','Programa un aporte fijo el mismo día cada mes (DCA). Compras más cuando el precio baja y menos cuando sube, sin depender de adivinar el momento.','Mira abajo el simulador: incluso empezando en 2000, aportar sin parar funcionó.'],
+  ['🧘 Paso 6 · Aguanta las caídas','El S&amp;P 500 cae 10% o más con frecuencia y más de 30% algunas veces por década. Vender en pánico convierte una caída temporal en una pérdida permanente.','Solo invierte dinero que no necesitarás en 5+ años.'],
+  ['⚖️ Paso 7 · Rebalancea y declara','Una vez al año, vuelve a tu mezcla objetivo (por ejemplo 65/35). Guarda tus estados de cuenta y declara tus ganancias en la Renta Anual de SUNAT.','Rebalancear te obliga a vender caro y comprar barato de forma automática.']
+];
+function showStep(i){
+  document.querySelectorAll('.step').forEach(s=>s.classList.toggle('on',+s.dataset.s===i));
+  const s=STEPS[i];
+  $('stepDetail').innerHTML=`<h3>${s[0]}</h3><p>${s[1]}</p><div class="note" style="margin-bottom:0">💡 ${s[2]}</div>`;
 }
-boxes.forEach(b=>b.addEventListener('change',()=>{
-  localStorage.setItem('chk_'+b.dataset.k,b.checked?'1':'0'); paintChecklist();
-}));
-function resetChecklist(){ boxes.forEach(b=>localStorage.removeItem('chk_'+b.dataset.k)); paintChecklist(); }
-paintChecklist();
+$('steps').addEventListener('click',e=>{const s=e.target.closest('.step'); if(s) showStep(+s.dataset.s);});
+showStep(0);
 
-/* ================= Calculadora ================= */
+function initGuia(){
+  const vals=YEARS.map(y=>ANNUAL[y]);
+  const pos=vals.filter(v=>v>0).length;
+  const cagr=(Math.pow(vals.reduce((a,v)=>a*(1+v/100),1),1/vals.length)-1)*100;
+  $('yrPos').textContent=pos; $('yrNeg').textContent=vals.length-pos; $('yrAvg').textContent=fmt(cagr,1)+'%';
+  mkChart('annualChart',{type:'bar',data:{labels:YEARS,datasets:[{data:vals,backgroundColor:vals.map(v=>v>=0?C.up:C.down),borderRadius:4}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>sign(c.raw)}}},scales:{y:{ticks:{callback:v=>v+'%'}}}}});
+  runDCA(); runFee(); runCalc();
+  // mercados bajistas
+  const bears=[['2000–02 Puntocom',-49.1,56],['2007–09 Crisis financiera',-56.8,49],['2020 COVID',-33.9,5],['2022 Inflación',-25.4,15],['2025 Aranceles',-18.9,3]];
+  mkChart('bearChart',{type:'bar',data:{labels:bears.map(b=>b[0]),datasets:[
+    {label:'Caída máxima (%)',data:bears.map(b=>b[1]),backgroundColor:C.down,borderRadius:6},
+    {label:'Meses desde el piso hasta recuperar el máximo',data:bears.map(b=>b[2]),backgroundColor:C.up,borderRadius:6}]},
+    options:{maintainAspectRatio:false,scales:{y:{min:-60,max:60,ticks:{callback:v=>v<0?v+'%':v>0?v+' m':'0'}}},
+    plugins:{tooltip:{callbacks:{label:c=>c.datasetIndex?`Recuperación: ~${c.raw} meses`:`Caída: ${fmt(c.raw,1)}%`}}}}});
+}
+function runDCA(){
+  const y0=+$('dcaY').value, m=+$('dcaM').value; $('dcaYL').textContent=y0; $('dcaML').textContent=usd(m);
+  let bal=0,inv=0; const L=[],V=[],I=[];
+  for(const y of YEARS){ if(y<y0) continue; const rm=Math.pow(1+ANNUAL[y]/100,1/12)-1;
+    for(let k=0;k<12;k++){ bal=(bal+m)*(1+rm); inv+=m; } L.push(y); V.push(bal); I.push(inv); }
+  $('dcaInv').textContent=usd(inv); $('dcaVal').textContent=usd(bal); $('dcaX').textContent=fmt(bal/inv,2)+'x';
+  mkChart('dcaChart',{type:'line',data:{labels:L,datasets:[
+    {label:'Valor del portafolio',data:V,borderColor:C.accent,backgroundColor:'rgba(91,140,255,.15)',fill:true,tension:.25,pointRadius:2},
+    {label:'Dinero aportado',data:I,borderColor:C.dim,borderDash:[5,5],pointRadius:0}]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},scales:{y:{ticks:moneyTick}},plugins:{tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${usd(c.raw)}`}}}}});
+}
+['dcaY','dcaM'].forEach(k=>$(k).addEventListener('input',runDCA));
+function runFee(){
+  const P=+$('feeP').value, Y=+$('feeY').value; $('feePL').textContent=usd(P); $('feeYL').textContent=Y;
+  const L=[],a=[],b=[],c=[];
+  for(let y=0;y<=Y;y++){ L.push(y); a.push(P*Math.pow(1.08*(1-.0003),y)); b.push(P*Math.pow(1.08*(1-.01),y)); c.push(P*Math.pow(1.08*(1-.02),y)); }
+  $('feeA').textContent=usd(a[Y]); $('feeB').textContent=usd(b[Y]); $('feeC').textContent=usd(c[Y]); $('feeLost').textContent=usd(a[Y]-c[Y]);
+  mkChart('feeChart',{type:'line',data:{labels:L.map(y=>'Año '+y),datasets:[
+    {label:'ETF 0,03%',data:a,borderColor:C.up,borderWidth:3,pointRadius:0,tension:.3},
+    {label:'Fondo 1%',data:b,borderColor:C.warn,pointRadius:0,tension:.3},
+    {label:'Fondo 2%',data:c,borderColor:C.down,pointRadius:0,tension:.3}]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},scales:{y:{ticks:moneyTick}},plugins:{tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${usd(c.raw)}`}}}}});
+}
+['feeP','feeY'].forEach(k=>$(k).addEventListener('input',runFee));
 function runCalc(){
-  const cur=document.getElementById('calcCur').value;
-  const P=+document.getElementById('calcP').value||0;
-  const A=+document.getElementById('calcA').value||0;
-  const r=(+document.getElementById('calcR').value||0)/100;
-  const years=Math.min(50,Math.max(1,+document.getElementById('calcY').value||1));
-  const infl=(+document.getElementById('calcI').value||0)/100;
-  const rm=Math.pow(1+r,1/12)-1;
-  let bal=P,aport=P; const yearly=[[0,P,P]];
-  for(let m=1;m<=years*12;m++){
-    bal=bal*(1+rm)+A; aport+=A;
-    if(m%12===0) yearly.push([m/12,aport,bal]);
-  }
-  const interes=bal-aport;
-  const real=bal/Math.pow(1+infl,years);
-  document.getElementById('rAport').textContent=cur+' '+fmt(aport,0);
-  document.getElementById('rFinal').textContent=cur+' '+fmt(bal,0);
-  document.getElementById('rInt').textContent=cur+' '+fmt(interes,0);
-  document.getElementById('rReal').textContent=cur+' '+fmt(real,0);
-  drawLine('calcChart',yearly.map(y=>y[2]),'#2fd08c');
-  document.getElementById('calcTable').innerHTML='<tr><th>Año</th><th class="num">Total aportado</th><th class="num">Valor proyectado</th><th class="num">Intereses acumulados</th></tr>'+
-    yearly.map(y=>`<tr><td>${y[0]}</td><td class="num">${cur} ${fmt(y[1],0)}</td><td class="num">${cur} ${fmt(y[2],0)}</td><td class="num up">${cur} ${fmt(y[2]-y[1],0)}</td></tr>`).join('');
+  const P=+$('cP').value||0, A=+$('cA').value||0, r=(+$('cR').value||0)/100, Y=Math.min(50,Math.max(1,+$('cY').value||1)), inf=(+$('cI').value||0)/100;
+  const rm=Math.pow(1+r,1/12)-1; let bal=P,ap=P; const L=[0],B=[P],Ap=[P];
+  for(let m=1;m<=Y*12;m++){ bal=bal*(1+rm)+A; ap+=A; if(m%12===0){L.push(m/12);B.push(bal);Ap.push(ap);} }
+  $('cOutA').textContent=usd(ap); $('cOutI').textContent=usd(bal-ap); $('cOutF').textContent=usd(bal); $('cOutR').textContent=usd(bal/Math.pow(1+inf,Y));
+  mkChart('calcChart',{type:'bar',data:{labels:L.map(y=>'Año '+y),datasets:[
+    {label:'Aportado',data:Ap,backgroundColor:C.dim,borderRadius:3,stack:'s'},
+    {label:'Intereses',data:B.map((b,i)=>b-Ap[i]),backgroundColor:C.accent,borderRadius:3,stack:'s'}]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},scales:{x:{stacked:true},y:{stacked:true,ticks:moneyTick}},plugins:{tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${usd(c.raw)}`}}}}});
 }
-runCalc();
+['cP','cA','cR','cY','cI'].forEach(k=>$(k).addEventListener('input',runCalc));
+
+/* ============ Banca ============ */
+function initBanca(){
+  mkChart('loanChart',{type:'bar',data:{labels:['Préstamo personal ≤1 año','Tarjeta de crédito','Préstamo personal >1 año','S&P 500 (histórico ~10%)'],
+    datasets:[{data:[83.08,74.46,24.75,10.4],backgroundColor:[C.down,C.down,C.warn,C.up],borderRadius:6}]},
+    options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)+'% anual'}}},scales:{x:{ticks:{callback:v=>v+'%'}}}}});
+  const dep=[['Financiera Confianza',5.58],['BBVA Perú',4.16],['Interbank',3.86],['Scotiabank',3.38],['Mibanco',3.05],['BCP',2.92]];
+  mkChart('depChart',{type:'bar',data:{labels:dep.map(d=>d[0]),datasets:[
+    {label:'TEA depósito',data:dep.map(d=>d[1]),backgroundColor:dep.map(d=>d[1]>=4.5?C.up:C.accent),borderRadius:6},
+    {label:'Inflación (6,27%)',data:dep.map(()=>6.27),type:'line',borderColor:C.down,borderDash:[6,4],pointRadius:0}]},
+    options:{indexAxis:'y',maintainAspectRatio:false,plugins:{tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.raw)}%`}}},scales:{x:{min:0,max:7,ticks:{callback:v=>v+'%'}}}}});
+}
+
+/* ============ Checklist ============ */
+const boxes=document.querySelectorAll('#checklist input[type=checkbox]');
+function paintChk(){ let d=0; boxes.forEach(b=>{b.checked=ls.get('chk2_'+b.dataset.k)==='1'; if(b.checked)d++;});
+  const p=Math.round(d/boxes.length*100); $('pbar').style.width=p+'%'; $('ptext').textContent=`Progreso: ${d} de ${boxes.length} (${p}%)`; }
+boxes.forEach(b=>b.addEventListener('change',()=>{ls.set('chk2_'+b.dataset.k,b.checked?'1':'0');paintChk();}));
+$('resetChk').addEventListener('click',()=>{boxes.forEach(b=>ls.set('chk2_'+b.dataset.k,'0'));paintChk();});
+paintChk();
+
+/* ============ Clave Finnhub ============ */
+$('fhSave').addEventListener('click',()=>{ const v=$('fhIn').value.trim(); if(v){ls.set('fhKey',v); $('fhIn').value=''; $('fhIn').placeholder='✅ Guardada'; loadSPY(); loadedTabs.delete('mercado');} });
+
+/* ============ Arranque ============ */
+const tabInit={guru:()=>{},mercado:initMercado,guia:initGuia,banca:initBanca};
+loadedTabs.add('guru');
+renderGuru(); loadFX(); loadSPY();
+setInterval(()=>{loadSPY(); loadFX();},60000);
+if(location.hash && location.hash.length>1) showTab(location.hash.slice(1));
 </script>
 </body>
 </html>
